@@ -1,5 +1,4 @@
 import { Routes, Route } from 'react-router-dom'
-import { useState, useEffect } from 'react'
 import Navbar from './components/layout/Navbar'
 import Footer from './components/layout/Footer'
 import Home from './pages/Home'
@@ -25,9 +24,8 @@ import MangaDetail from './pages/MangaDetail'
 import MangaReader from './pages/MangaReader'
 import MangaSearch from './pages/MangaSearch'
 import AdminProviders from './pages/AdminProviders'
-import TVApp from './tv/TVApp'
-import { TVFocusProvider } from './tv/TVFocusManager'
 import { SkeletonPage } from './components/ui/Skeleton'
+import { useAuth } from './context/AuthContext'
 
 function PageLoader() {
   return <SkeletonPage />
@@ -44,12 +42,9 @@ function Layout({ children }) {
 }
 
 export default function App() {
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    const timer = setTimeout(() => setLoading(false), 800)
-    return () => clearTimeout(timer)
-  }, [])
+  // Only held back while the saved session is being restored, instead of a
+  // fixed delay that made every cold load wait on nothing.
+  const { loading } = useAuth()
 
   if (loading) return <PageLoader />
 
@@ -59,7 +54,7 @@ export default function App() {
         path="/"
         element={
           <Layout>
-            <About />
+            <Home />
           </Layout>
         }
       />
@@ -212,9 +207,6 @@ export default function App() {
           </Layout>
         }
       />
-
-      {/* ── Android TV / 10-foot UI (isolated from the web app) ── */}
-      <Route path="/tv/*" element={<TVApp />} />
     </Routes>
   )
 }

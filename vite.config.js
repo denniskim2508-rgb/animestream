@@ -26,7 +26,7 @@ function startServerPlugin() {
 export default defineConfig({
   plugins: [react(), tailwindcss(), startServerPlugin()],
   server: {
-    open: '/about',
+    open: '/',
     // Dedicated origin for AnimeStream; Travelverse uses 5174/4174 so the two
     // apps never share a browser favicon cache key.
     port: 5173,

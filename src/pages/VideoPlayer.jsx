@@ -1,13 +1,14 @@
 import { useParams, Link, useSearchParams, useNavigate } from 'react-router-dom'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import Hls from 'hls.js'
-import { ChevronLeft, Play, Pause, List, SkipForward, SkipBack, AlertCircle, Loader2, RefreshCw, Tv, Volume2, VolumeX, RotateCcw, Maximize, Minimize, Search, Check, BookOpen } from 'lucide-react'
+import { ChevronLeft, Play, Pause, List, SkipForward, SkipBack, AlertCircle, Loader2, RefreshCw, Tv, Volume2, VolumeX, RotateCcw, Maximize, Minimize, Search, Check, BookOpen, Settings } from 'lucide-react'
 import { fetchMediaById } from '../api/anilist'
 import { resolveStream, getServers, getSources, fetchEpisodeAvailability } from '../api/anikoto'
 import { useAuth } from '../context/AuthContext'
 import CommentSection from '../components/CommentSection'
 import NextEpisodeOverlay from '../components/ui/NextEpisodeOverlay'
 import { findMangaForAnime } from '../api/crosslink'
+import { loadVideoSettings, saveVideoSetting, loadAudioPreference } from '../utils/videoSettings'
 
 function encodeHeaders(headers) {
   return btoa(JSON.stringify(headers)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '')
@@ -21,7 +22,7 @@ export default function VideoPlayer() {
   const { animeId, episode } = useParams()
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
-  const audioMode = searchParams.get('audio') || 'sub'
+  // Audio preference is resolved below, after useAuth (it needs the profile).
   const currentEp = Number(episode) || 1
   const [totalEpisodes, setTotalEpisodes] = useState(() => Number(searchParams.get('total')) || 0)
 
@@ -40,7 +41,12 @@ export default function VideoPlayer() {
   const [cdnHeaders, setCdnHeaders] = useState({})
   const [hasSub, setHasSub] = useState(true)
   const [hasDub, setHasDub] = useState(false)
-  const { user, addContinueWatching, updateContinueWatchingProgress, addWatchMinutes } = useAuth()
+  const { user, loading: authLoading, addContinueWatching, updateContinueWatchingProgress, addWatchMinutes, setAudioMode, audioMode: preferredAudioMode } = useAuth()
+
+  // Explicit ?audio= wins, then the stored/learned profile preference, then the
+  // guest-side preference. This keeps a dub watcher on dubs when they land on
+  // /watch without a param (Continue Watching, notifications, shared links).
+  const audioMode = searchParams.get('audio') || user?.preferredAudio || loadAudioPreference() || preferredAudioMode || 'sub'
 
   const [showNextEpisode, setShowNextEpisode] = useState(false)
   const [nextEpLoading, setNextEpLoading] = useState(false)
@@ -65,6 +71,17 @@ export default function VideoPlayer() {
   const [showVolume, setShowVolume] = useState(false)
   const [introSkipped, setIntroSkipped] = useState(false)
   const [outroSkipped, setOutroSkipped] = useState(false)
+  const [showSettings, setShowSettings] = useState(false)
+  const [playbackRate, setPlaybackRate] = useState(() => loadVideoSettings().playbackRate)
+  const [autoSkip, setAutoSkip] = useState(() => loadVideoSettings().autoSkip)
+  const [qualityLevels, setQualityLevels] = useState([])
+  const [selectedLevel, setSelectedLevel] = useState(-1)
+  // Refs keep the timeupdate handler stable while still seeing the latest
+  // toggle / skip state (re-subscribing on every skip is what double-fired
+  // transitions in the old player).
+  const autoSkipRef = useRef(autoSkip)
+  const skipFlagsRef = useRef({ intro: false, outro: false })
+  const SPEED_OPTIONS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]
   const [episodeSearch, setEpisodeSearch] = useState('')
   const containerRef = useRef(null)
   const episodeSearchRef = useRef(null)
@@ -95,6 +112,12 @@ export default function VideoPlayer() {
     const video = videoRef.current
     const url = streamData.url
 
+    // New source (episode, audio or provider): renditions rebuild from its own
+    // manifest, playback returns to Auto, and the settings panel starts closed.
+    setQualityLevels([])
+    setSelectedLevel(-1)
+    setShowSettings(false)
+
     if (hlsRef.current) {
       hlsRef.current.destroy()
       hlsRef.current = null
@@ -115,6 +138,13 @@ export default function VideoPlayer() {
       hls.loadSource(url)
       hls.attachMedia(video)
       hls.on(Hls.Events.MANIFEST_PARSED, () => {
+        // Quality options come from the live manifest (never hardcoded), one
+        // entry per distinct rendition height.
+        const levels = (hls.levels || [])
+          .map((l, i) => ({ index: i, height: l.height || 0 }))
+          .filter((l, i, arr) => l.height > 0 && arr.findIndex((x) => x.height === l.height) === i)
+        setQualityLevels(levels)
+        setSelectedLevel(-1)
         const cw = cwRef.current.find(
           (e) => e.animeId === String(animeId) && e.episode === Number(currentEp)
         )
@@ -211,7 +241,7 @@ export default function VideoPlayer() {
   }, [animeId, currentEp])
 
   useEffect(() => {
-    if (!animeId) return
+    if (!animeId || authLoading) return
     let cancelled = false
     setLoading(true)
     setStreamError(null)
@@ -262,7 +292,7 @@ export default function VideoPlayer() {
       const elapsed = (Date.now() - watchStartRef.current) / 60000
       if (elapsed > 0.5) addWatchMinutes(Math.round(elapsed))
     }
-  }, [animeId, currentEp, audioMode, retryKey])
+  }, [animeId, currentEp, audioMode, retryKey, authLoading])
 
   useEffect(() => {
     if (hasSub && hasDub) return
@@ -330,6 +360,27 @@ export default function VideoPlayer() {
       else setOutroSkipped(true)
     }
   }
+
+  function handleQualityChange(index) {
+    setSelectedLevel(index)
+    const hls = hlsRef.current
+    if (hls) hls.currentLevel = index
+  }
+
+  function handleSpeedChange(rate) {
+    const video = videoRef.current
+    if (video) video.playbackRate = rate
+    setPlaybackRate(rate)
+    saveVideoSetting('playbackRate', rate)
+  }
+
+  function handleAutoSkipToggle() {
+    const next = !autoSkip
+    setAutoSkip(next)
+    saveVideoSetting('autoSkip', next)
+  }
+
+  const qualityLabel = (height) => (height > 0 ? `${height}p` : 'Auto')
 
   const introChapter = streamData?.chapters?.find(ch => /intro/i.test(ch.title))
   const outroChapter = streamData?.chapters?.find(ch => /outro|ed\b|ending/i.test(ch.title))
@@ -418,6 +469,24 @@ export default function VideoPlayer() {
           setShowNextEpisode(true)
         }
       }
+      if (autoSkipRef.current && streamData?.chapters?.length) {
+        const t = video.currentTime
+        const intro = streamData.chapters.find(ch => /intro/i.test(ch.title))
+        const outro = streamData.chapters.find(ch => /outro|ed\b|ending/i.test(ch.title))
+        // Jump the whole opening/ending the moment it starts, once per source.
+        if (intro && !skipFlagsRef.current.intro && t >= Math.max(0, intro.start) - 0.5 && t < intro.end) {
+          video.currentTime = intro.end + 0.5
+          skipFlagsRef.current.intro = true
+          setIntroSkipped(true)
+          return
+        }
+        if (outro && !skipFlagsRef.current.outro && t >= Math.max(0, outro.start) - 0.5 && t < outro.end) {
+          video.currentTime = outro.end + 0.5
+          skipFlagsRef.current.outro = true
+          setOutroSkipped(true)
+          return
+        }
+      }
       if (!streamData?.chapters?.length) return
       const intro = streamData.chapters.find(ch => /intro/i.test(ch.title))
       const outro = streamData.chapters.find(ch => /outro|ed\b|ending/i.test(ch.title))
@@ -439,6 +508,7 @@ export default function VideoPlayer() {
     video.addEventListener('loadedmetadata', onLoadedMetadata)
     video.addEventListener('ended', onEnded)
     setIntroSkipped(false)
+    skipFlagsRef.current = { intro: false, outro: false }
     setOutroSkipped(false)
     return () => {
       video.removeEventListener('play', onPlay)
@@ -462,6 +532,16 @@ export default function VideoPlayer() {
       hasNavigatedRef.current = false
     }
   }, [showNextEpisode])
+
+  // Keep the saved playback speed applied across source swaps.
+  useEffect(() => {
+    const video = videoRef.current
+    if (video) video.playbackRate = playbackRate
+  }, [playbackRate, streamData])
+
+  useEffect(() => {
+    autoSkipRef.current = autoSkip
+  }, [autoSkip])
 
   const [nextCountdown, setNextCountdown] = useState(5)
 
@@ -629,12 +709,104 @@ export default function VideoPlayer() {
                       {formatTime(currentTime)} / {formatTime(duration)}
                     </span>
                     <div className="flex-1" />
+                    <button
+                      onClick={() => setShowSettings((s) => !s)}
+                      className={`p-1 transition-colors ${showSettings ? 'text-primary' : 'text-white/60 hover:text-white'}`}
+                      title="Player settings"
+                      aria-label="Player settings"
+                    >
+                      <Settings className="w-5 h-5" />
+                    </button>
                     <button onClick={toggleFullscreen} className="p-1 text-white/60 hover:text-white transition-colors">
                       {isFullscreen ? <Minimize className="w-5 h-5" /> : <Maximize className="w-5 h-5" />}
                     </button>
                   </div>
                 </div>
               </div>
+
+              {showSettings && (
+                <div className="absolute bottom-16 right-2 w-64 bg-gray-900/95 backdrop-blur-xl rounded-2xl border border-white/10 shadow-2xl z-30 overflow-hidden">
+                  <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between">
+                    <h3 className="text-sm font-semibold text-white">Settings</h3>
+                    <button
+                      onClick={() => setShowSettings(false)}
+                      className="text-gray-400 hover:text-white p-0.5"
+                      aria-label="Close settings"
+                    >
+                      &#x2715;
+                    </button>
+                  </div>
+                  <div className="p-4 space-y-5 max-h-[50vh] overflow-y-auto">
+                    {qualityLevels.length > 0 && (
+                      <div>
+                        <p className="text-xs text-gray-400 mb-2">Quality</p>
+                        <div className="flex flex-wrap gap-1.5">
+                          <button
+                            onClick={() => handleQualityChange(-1)}
+                            className={`px-2.5 py-1 text-xs rounded-md transition-colors ${
+                              selectedLevel === -1
+                                ? 'bg-primary text-white'
+                                : 'bg-white/5 text-gray-300 hover:bg-white/10 hover:text-white'
+                            }`}
+                          >
+                            Auto
+                          </button>
+                          {qualityLevels.map((l) => (
+                            <button
+                              key={l.index}
+                              onClick={() => handleQualityChange(l.index)}
+                              className={`px-2.5 py-1 text-xs rounded-md transition-colors ${
+                                selectedLevel === l.index
+                                  ? 'bg-primary text-white'
+                                  : 'bg-white/5 text-gray-300 hover:bg-white/10 hover:text-white'
+                              }`}
+                            >
+                              {qualityLabel(l.height)}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    <div>
+                      <p className="text-xs text-gray-400 mb-2">Playback Speed</p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {SPEED_OPTIONS.map((rate) => (
+                          <button
+                            key={rate}
+                            onClick={() => handleSpeedChange(rate)}
+                            className={`px-2.5 py-1 text-xs rounded-md transition-colors ${
+                              playbackRate === rate
+                                ? 'bg-primary text-white'
+                                : 'bg-white/5 text-gray-300 hover:bg-white/10 hover:text-white'
+                            }`}
+                          >
+                            {rate}x
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between gap-4">
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium text-white">Auto Skip</p>
+                        <p className="text-xs text-gray-500 mt-0.5">Skip opening and ending chapters automatically</p>
+                      </div>
+                      <button
+                        onClick={handleAutoSkipToggle}
+                        aria-label="Toggle auto skip"
+                        className={`relative w-11 h-6 rounded-full transition-colors shrink-0 ${
+                          autoSkip ? 'bg-primary' : 'bg-white/10'
+                        }`}
+                      >
+                        <span
+                          className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full transition-transform ${
+                            autoSkip ? 'translate-x-5' : ''
+                          }`}
+                        />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
 
               <NextEpisodeOverlay
                 visible={showNextEpisode}
@@ -777,6 +949,7 @@ export default function VideoPlayer() {
             <div className="relative group/sub">
               {!hasSub && <div className="absolute inset-0 z-10 cursor-not-allowed rounded-lg" />}
               <Link
+                onClick={() => setAudioMode('sub')}
                 to={hasSub ? `/watch/${animeId}/${currentEp}?total=${totalEpisodes}&audio=sub` : undefined}
                 className={`px-4 py-1.5 rounded-lg text-sm font-semibold transition-all relative z-0 ${
                   !hasSub
@@ -798,6 +971,7 @@ export default function VideoPlayer() {
             <div className="relative group/dub">
               {!hasDub && <div className="absolute inset-0 z-10 cursor-not-allowed rounded-lg" />}
               <Link
+                onClick={() => setAudioMode('dub')}
                 to={hasDub ? `/watch/${animeId}/${currentEp}?total=${totalEpisodes}&audio=dub` : undefined}
                 className={`px-4 py-1.5 rounded-lg text-sm font-semibold transition-all relative z-0 ${
                   !hasDub

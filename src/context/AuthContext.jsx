@@ -25,7 +25,14 @@ import { auth, db } from '../firebase'
 import { getRandomAvatar } from '../data/avatars'
 import { THEMES, DEFAULT_THEME } from '../data/themes'
 import { ADMIN_EMAILS } from '../config/admin'
-import { loadAudioPreference, saveAudioPreference } from '../utils/videoSettings'
+import {
+  loadAudioPreference,
+  saveAudioPreference,
+  loadAudioPreferenceManual,
+  saveAudioPreferenceManual,
+  derivePreferredAudio,
+} from '../utils/videoSettings'
+import { DEFAULT_WATCH_STATUS, isValidWatchStatus } from '../utils/watchlist'
 
 const AuthContext = createContext(null)
 
@@ -113,6 +120,9 @@ export function AuthProvider({ children }) {
     setAudioModeState(next)
     audioOverrideRef.current = true
     saveAudioPreference(next)
+    // Remember that this was a deliberate choice so behaviour-based learning
+    // never silently overrides it on a later session.
+    saveAudioPreferenceManual()
     const u = userRef.current
     if (u) {
       updateDoc(doc(db, 'users', u.uid), { preferredAudio: next }).catch(() => {})
@@ -233,14 +243,37 @@ export function AuthProvider({ children }) {
     setUser((prev) => ({ ...prev, favorites: updated }))
   }, [user])
 
-  const toggleWatchlist = useCallback(async (anime) => {
+  // Adding to the watchlist defaults to "Planning"; `watchStatus` is kept
+  // separate from `status`, which is the anime's own airing status.
+  const toggleWatchlist = useCallback(async (anime, watchStatus = DEFAULT_WATCH_STATUS) => {
     if (!user) return
     const id = typeof anime === 'object' ? anime.id : anime
     const existing = user.watchlist || []
     const isIn = existing.some((item) => (typeof item === 'object' ? item.id : item) === id)
     const updated = isIn
       ? existing.filter((item) => (typeof item === 'object' ? item.id : item) !== id)
-      : [...existing, { id: anime.id, title: anime.title, coverImage: anime.coverImage, episodes: anime.episodes || 0, status: anime.status || null }]
+      : [...existing, {
+        id: anime.id,
+        title: anime.title,
+        coverImage: anime.coverImage,
+        episodes: anime.episodes || 0,
+        status: anime.status || null,
+        watchStatus: isValidWatchStatus(watchStatus) ? watchStatus : DEFAULT_WATCH_STATUS,
+        addedAt: Date.now(),
+      }]
+    await updateDoc(doc(db, 'users', user.uid), { watchlist: updated })
+    setUser((prev) => ({ ...prev, watchlist: updated }))
+  }, [user])
+
+  const setWatchlistStatus = useCallback(async (animeId, watchStatus) => {
+    if (!user || !isValidWatchStatus(watchStatus)) return
+    const updated = (user.watchlist || []).map((item) => {
+      const id = typeof item === 'object' ? item.id : item
+      if (String(id) !== String(animeId)) return item
+      return typeof item === 'object'
+        ? { ...item, watchStatus }
+        : { id, title: `Anime #${id}`, coverImage: null, episodes: 0, status: null, watchStatus }
+    })
     await updateDoc(doc(db, 'users', user.uid), { watchlist: updated })
     setUser((prev) => ({ ...prev, watchlist: updated }))
   }, [user])
@@ -282,16 +315,56 @@ export function AuthProvider({ children }) {
       saveLocalContinueWatching([entry, ...filtered].slice(0, 10))
       return
     }
+    // Starting an episode moves a planned/on-hold watchlist entry to Watching,
+    // the way most tracking sites do, without touching entries the user has
+    // already marked completed or dropped.
+    const watchlist = u.watchlist || []
+    const wlIndex = watchlist.findIndex((item) => String(typeof item === 'object' ? item.id : item) === String(animeId))
+    let nextWatchlist = watchlist
+    if (wlIndex !== -1) {
+      const current = watchlist[wlIndex]
+      const prevStatus = typeof current === 'object' ? current.watchStatus : undefined
+      if (!prevStatus || prevStatus === 'planning' || prevStatus === 'onhold') {
+        const base = typeof current === 'object'
+          ? current
+          : { id: current, title: title || '', coverImage: coverImage || '', episodes: 0, status: null }
+        nextWatchlist = watchlist.map((item, i) => (i === wlIndex ? { ...base, watchStatus: 'watching' } : item))
+      }
+    }
+    const watchlistChanged = nextWatchlist !== watchlist
+
     const existing = list.filter((e) => e.animeId !== String(animeId))
     const updated = [entry, ...existing].slice(0, 20)
     latestCwRef.current = updated
-    setUser((prev) => ({ ...prev, continueWatching: updated, subWatchCount: (prev.subWatchCount || 0) + (audio === 'sub' ? 1 : 0), dubWatchCount: (prev.dubWatchCount || 0) + (audio === 'dub' ? 1 : 0) }))
+    // Count a watch once per (episode, audio) pairing: retries, provider
+    // switches and re-renders of the same episode must not inflate the signal.
+    const counts = !(sameEpisode && prev?.audioMode === audio)
+    const nextSub = (u.subWatchCount || 0) + (counts && audio === 'sub' ? 1 : 0)
+    const nextDub = (u.dubWatchCount || 0) + (counts && audio === 'dub' ? 1 : 0)
+    // Learn the viewer's audio habit: a clear dub majority means they watch
+    // dubs, a clear sub majority means subs. Manual picks always win.
+    const learned = loadAudioPreferenceManual() ? null : derivePreferredAudio(nextSub, nextDub)
+    const learnedChanged = learned && learned !== u.preferredAudio
+    if (learnedChanged) {
+      saveAudioPreference(learned)
+      setAudioModeState(learned)
+    }
+    setUser((prev) => ({
+      ...prev,
+      continueWatching: updated,
+      subWatchCount: nextSub,
+      dubWatchCount: nextDub,
+      ...(learnedChanged ? { preferredAudio: learned } : {}),
+      ...(watchlistChanged ? { watchlist: nextWatchlist } : {}),
+    }))
     cwWriteQueueRef.current = cwWriteQueueRef.current
       .catch(() => {})
       .then(() => updateDoc(doc(db, 'users', u.uid), {
         continueWatching: updated,
-        subWatchCount: (u.subWatchCount || 0) + (audio === 'sub' ? 1 : 0),
-        dubWatchCount: (u.dubWatchCount || 0) + (audio === 'dub' ? 1 : 0),
+        subWatchCount: nextSub,
+        dubWatchCount: nextDub,
+        ...(learnedChanged ? { preferredAudio: learned } : {}),
+        ...(watchlistChanged ? { watchlist: nextWatchlist } : {}),
       }))
   }, [])
 
@@ -410,6 +483,7 @@ export function AuthProvider({ children }) {
         resetPassword,
         toggleFavorite,
         toggleWatchlist,
+        setWatchlistStatus,
         addContinueWatching,
         updateContinueWatchingProgress,
         removeContinueWatching,

@@ -71,7 +71,7 @@ export default function ContinueWatchingCard({ item, onRemove }) {
         <h3 className="text-sm font-semibold text-white truncate group-hover:text-primary-light transition-colors">
           {item.title}
         </h3>
-        <p className="text-[11px] text-gray-500 mt-0.5">
+        <p className="text-[11px] text-gray-400 mt-0.5">
           {formatTimestamp(item.currentTime)} / {formatTimestamp(item.duration)}
         </p>
       </div>
@@ -83,7 +83,7 @@ export default function ContinueWatchingCard({ item, onRemove }) {
             e.stopPropagation()
             onRemove(item.animeId)
           }}
-          className="absolute -top-1 -right-1 w-6 h-6 rounded-full bg-gray-900/90 border border-white/10 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-500/80 z-10"
+          className="absolute -top-1 -right-1 w-8 h-8 sm:w-6 sm:h-6 rounded-full bg-gray-900/90 border border-white/10 flex items-center justify-center opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity hover:bg-red-500/80 z-10"
           title="Remove"
         >
           <X className="w-3 h-3 text-gray-400 hover:text-white" />

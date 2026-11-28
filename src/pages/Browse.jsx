@@ -42,6 +42,7 @@ export default function Browse() {
   const [searchParams] = useSearchParams()
   const [anime, setAnime] = useState([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
   const [page, setPage] = useState(1)
   const [hasNext, setHasNext] = useState(false)
   const [selectedGenre, setSelectedGenre] = useState('')
@@ -54,6 +55,7 @@ export default function Browse() {
 
   const loadAnime = useCallback(async (pageNum) => {
     setLoading(true)
+    setError(null)
     try {
       const data = await fetchBrowse({
         page: pageNum,
@@ -66,7 +68,8 @@ export default function Browse() {
       })
       setAnime(pageNum === 1 ? data.results : (prev) => [...prev, ...data.results])
       setHasNext(data.pageInfo.hasNextPage)
-    } catch {
+    } catch (err) {
+      setError(err?.message || 'Something went wrong while loading these results.')
       if (pageNum === 1) setAnime([])
     } finally {
       setLoading(false)
@@ -170,6 +173,17 @@ export default function Browse() {
             </div>
           ))}
         </div>
+      ) : error ? (
+        <div className="text-center py-20">
+          <p className="text-white text-lg font-semibold">Couldn't load anime</p>
+          <p className="text-sm text-gray-400 mt-2 max-w-md mx-auto">{error}</p>
+          <button
+            onClick={() => { setPage(1); loadAnime(1) }}
+            className="mt-6 px-8 py-3 bg-primary hover:bg-primary-dark text-white font-semibold rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950"
+          >
+            Try again
+          </button>
+        </div>
       ) : anime.length > 0 ? (
         <>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
@@ -197,7 +211,19 @@ export default function Browse() {
       ) : (
         <div className="text-center py-20">
           <p className="text-gray-400 text-lg">No anime found matching your filters</p>
-          <p className="text-sm text-gray-500 mt-2">Try adjusting your search criteria</p>
+          <p className="text-sm text-gray-400 mt-2">Try adjusting your search criteria</p>
+          <button
+            onClick={() => {
+              setSelectedGenre('')
+              setSortBy('POPULARITY_DESC')
+              setStatus('')
+              setSeason('')
+              setFormat('')
+            }}
+            className="mt-6 px-6 py-2.5 bg-white/10 hover:bg-white/20 text-white text-sm font-semibold rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950"
+          >
+            Clear filters
+          </button>
         </div>
       )}
     </div>

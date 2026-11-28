@@ -51,3 +51,27 @@ export function saveAudioPreference(value) {
   if (value !== 'dub' && value !== 'sub') return
   try { localStorage.setItem(AUDIO_KEY, value) } catch { /* silent */ }
 }
+
+// True once the viewer has picked sub/dub themselves on this device. A manual
+// pick outranks anything inferred from viewing behaviour, so learning stops.
+const AUDIO_MANUAL_KEY = 'audioPreferenceManual'
+
+export function loadAudioPreferenceManual() {
+  try { return localStorage.getItem(AUDIO_MANUAL_KEY) === '1' } catch { /* silent */ }
+  return false
+}
+
+export function saveAudioPreferenceManual() {
+  try { localStorage.setItem(AUDIO_MANUAL_KEY, '1') } catch { /* silent */ }
+}
+
+/** Flip to the learned preference only on a clear majority over a real sample. */
+export const AUDIO_LEARN_MIN_SAMPLE = 3
+
+export function derivePreferredAudio(subCount, dubCount) {
+  const sub = Number(subCount) || 0
+  const dub = Number(dubCount) || 0
+  if (dub >= AUDIO_LEARN_MIN_SAMPLE && dub > sub * 2) return 'dub'
+  if (sub >= AUDIO_LEARN_MIN_SAMPLE && sub > dub * 2) return 'sub'
+  return null
+}

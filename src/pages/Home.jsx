@@ -66,11 +66,13 @@ export default function Home() {
         <HeroBanner animeList={heroAnime.slice(0, 5)} />
       ) : (
         <div className="w-full h-[70vh] min-h-[500px] max-h-[800px] bg-gray-900 flex items-center justify-center">
-          <p className="text-gray-500">Unable to load featured anime</p>
+          <p className="text-gray-400">Unable to load featured anime</p>
         </div>
       )}
 
-      <div className="max-w-[1440px] mx-auto space-y-10 sm:space-y-14 -mt-8 relative z-10">
+      {/* Watchable content first, the way people actually come back to a
+          streaming home page: resume, then what's newly out, then discovery. */}
+      <div className="max-w-[1440px] mx-auto space-y-10 sm:space-y-14 mt-6 sm:-mt-8 relative z-10">
         {cwList.length > 0 && (
           <section className="relative group/section">
             <div className="flex items-center justify-between mb-4 px-4 sm:px-6 lg:px-8">
@@ -91,8 +93,6 @@ export default function Home() {
             </div>
           </section>
         )}
-
-        <CommunityComments />
 
         {isLoading ? (
           <SkeletonCarousel />
@@ -125,11 +125,13 @@ export default function Home() {
               <Link
                 key={genre.id}
                 to={`/genres/${genre.id}`}
-                className="group relative overflow-hidden rounded-xl aspect-[3/4] flex items-end transition-all hover:scale-105 hover:shadow-xl"
+                className="group relative overflow-hidden rounded-xl aspect-[3/4] flex items-end transition-all hover:scale-105 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <img
                   src={genre.image}
                   alt={genre.name}
+                  loading="lazy"
+                  decoding="async"
                   className="absolute inset-0 w-full h-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
@@ -184,6 +186,8 @@ export default function Home() {
             <AnimeCarousel title="Top Upcoming" animeList={home.upcoming} seeAllLink="/browse" />
           </section>
         ) : null}
+
+        <CommunityComments />
       </div>
     </div>
   )

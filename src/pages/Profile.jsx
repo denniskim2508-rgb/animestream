@@ -1,18 +1,21 @@
-import { Link, Navigate } from 'react-router-dom'
-import { useState } from 'react'
+import { Link, Navigate, useLocation } from 'react-router-dom'
+import { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { AVATAR_CHARACTERS } from '../data/avatars'
 import { getStatusLabel } from '../data/mockData'
 import { BADGES } from '../data/badges'
 import { Crown, Calendar, Film, Heart, Clock, ListChecks, Settings, Play, X, Check, Trash2, Award } from 'lucide-react'
 import ContinueWatchingCard from '../components/ui/ContinueWatchingCard'
+import { WATCH_STATUSES, DEFAULT_WATCH_STATUS, watchStatusMeta, normalizeWatchlist } from '../utils/watchlist'
 
-function CollectionCard({ item, onRemove }) {
+function CollectionCard({ item, onRemove, onStatusChange }) {
   const id = typeof item === 'object' ? item.id : item
   const title = typeof item === 'object' ? item.title : `Anime #${id}`
   const coverImage = typeof item === 'object' ? item.coverImage : null
   const episodes = typeof item === 'object' ? item.episodes : null
   const status = typeof item === 'object' ? item.status : null
+  const watchStatus = typeof item === 'object' ? item.watchStatus : null
+  const statusMeta = watchStatusMeta(watchStatus)
 
   return (
     <Link to={`/anime/${id}`} className="group block">
@@ -47,6 +50,25 @@ function CollectionCard({ item, onRemove }) {
               </span>
             )}
           </div>
+          {onStatusChange && (
+            <div
+              className="mt-2"
+              onClick={(e) => { e.preventDefault(); e.stopPropagation() }}
+            >
+              <select
+                value={watchStatus || DEFAULT_WATCH_STATUS}
+                onChange={(e) => onStatusChange(id, e.target.value)}
+                onClick={(e) => { e.preventDefault(); e.stopPropagation() }}
+                className={`w-full text-[11px] font-bold rounded-md px-1.5 py-1 border outline-none cursor-pointer transition-colors ${statusMeta.badge}`}
+              >
+                {WATCH_STATUSES.map((s) => (
+                  <option key={s.value} value={s.value} className="bg-gray-900 text-white font-normal">
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
         </div>
       </div>
     </Link>
@@ -54,10 +76,47 @@ function CollectionCard({ item, onRemove }) {
 }
 
 export default function Profile() {
-  const { user, setAvatar, removeContinueWatching, toggleFavorite, toggleWatchlist } = useAuth()
+  const { user, setAvatar, removeContinueWatching, toggleFavorite, toggleWatchlist, setWatchlistStatus } = useAuth()
   const [showAvatarPicker, setShowAvatarPicker] = useState(false)
+  const [watchTab, setWatchTab] = useState('all')
+  const { hash } = useLocation()
+
+  // The profile menu links straight to the watchlist section. Content above it
+  // (avatars, badges, covers) keeps growing for a moment after mount, which
+  // pushes the target down, so land it once and then re-align after layout settles.
+  useEffect(() => {
+    if (hash !== '#watchlist') return
+    let settled = 0
+    const align = (smooth) => {
+      const el = document.getElementById('watchlist')
+      if (!el) return
+      if (Math.abs(el.getBoundingClientRect().top - 96) < 4) {
+        settled += 1
+        return
+      }
+      settled = 0
+      el.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' })
+    }
+    align(true)
+    const id = setInterval(() => {
+      align(false)
+      if (settled >= 3) clearInterval(id)
+    }, 150)
+    const guard = setTimeout(() => clearInterval(id), 3000)
+    return () => {
+      clearInterval(id)
+      clearTimeout(guard)
+    }
+  }, [hash])
 
   if (!user) return <Navigate to="/login" replace />
+
+  const watchlist = normalizeWatchlist(user.watchlist)
+  const watchCounts = WATCH_STATUSES.reduce((acc, s) => {
+    acc[s.value] = watchlist.filter((e) => e.watchStatus === s.value).length
+    return acc
+  }, {})
+  const visibleWatchlist = watchTab === 'all' ? watchlist : watchlist.filter((e) => e.watchStatus === watchTab)
 
   const handleSelectAvatar = (char) => {
     setAvatar(char.image, char.name)
@@ -177,17 +236,46 @@ export default function Profile() {
         </section>
       )}
 
-      {(user.watchlist || []).length > 0 && (
-        <section className="mb-10">
+      {watchlist.length > 0 && (
+        <section id="watchlist" className="mb-10 scroll-mt-24">
           <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-            <ListChecks className="w-5 h-5 text-primary-light" /> My Watchlist ({(user.watchlist || []).length})
+            <ListChecks className="w-5 h-5 text-primary-light" /> My Watchlist ({watchlist.length})
           </h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
-            {(user.watchlist || []).map((item) => {
-              const id = typeof item === 'object' ? item.id : item
-              return <CollectionCard key={id} item={item} onRemove={toggleWatchlist} />
+          <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-2 mb-4">
+            {[{ value: 'all', label: 'All' }, ...WATCH_STATUSES].map((tab) => {
+              const count = tab.value === 'all' ? watchlist.length : watchCounts[tab.value]
+              const active = watchTab === tab.value
+              return (
+                <button
+                  key={tab.value}
+                  onClick={() => setWatchTab(tab.value)}
+                  className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+                    active
+                      ? 'bg-primary/20 text-primary-light border-primary/40'
+                      : 'bg-white/[0.03] text-gray-400 border-white/10 hover:text-white hover:border-white/20'
+                  }`}
+                >
+                  {tab.label} <span className="opacity-60">{count}</span>
+                </button>
+              )
             })}
           </div>
+          {visibleWatchlist.length === 0 ? (
+            <p className="text-sm text-gray-500 py-6">
+              Nothing marked {watchStatusMeta(watchTab).label.toLowerCase()} yet.
+            </p>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+              {visibleWatchlist.map((item) => (
+                <CollectionCard
+                  key={item.id}
+                  item={item}
+                  onRemove={toggleWatchlist}
+                  onStatusChange={setWatchlistStatus}
+                />
+              ))}
+            </div>
+          )}
         </section>
       )}
 
