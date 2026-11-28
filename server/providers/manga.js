@@ -17,7 +17,7 @@ import * as mangapill from './mangapill.js'
 import * as atsu from './atsu.js'
 import * as lunarx from './lunarx.js'
 import * as kitsu from './kitsu.js'
-import { normalizeTitle, titleScore } from './util.js'
+import { normalizeTitle, titleScore, encodeHeaders } from './util.js'
 import { validPageUrls } from './interface.js'
 import { rememberProvider, rememberedProvider } from './prefs.js'
 
@@ -34,6 +34,52 @@ const PROVIDERS = {
   kitsu: kitsu.provider,
 }
 const FALLBACK_ORDER = ['mangadex', 'comick', 'asurascans', 'mangapill', 'atsu', 'allmanga', 'lunarx']
+
+// ── Cover proxying ────────────────────────────────────────────
+// Chrome refuses several provider cover hosts when they are loaded straight
+// from our origin (MangaDex, Atsu and LunarX all fail with
+// ERR_BLOCKED_BY_ORB; Asura's CDN answers 403 without its site Referer), which
+// left cards showing initials placeholders. Every cover goes through the media
+// proxy instead, tagged with that provider's own site as Referer.
+const COVER_REFERER = {
+  comick: 'https://comick.io/',
+  asurascans: 'https://asurascans.com/',
+  mangapill: 'https://mangapill.com/',
+  atsu: 'https://atsu.moe/',
+  allmanga: 'https://allmanga.to/',
+  lunarx: 'https://lunarx.to/',
+  kitsu: 'https://kitsu.io/',
+}
+const COVER_UA =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36'
+// MangaDex answers browser-like User-Agents with a bot challenge page (302 to
+// /edge/challenge), so its covers are fetched with a plain client UA instead.
+const COVER_UA_OVERRIDE = { mangadex: 'MangaReader/1.0' }
+
+function proxyCover(url, providerName) {
+  const s = String(url || '')
+  if (!s || s.startsWith('/api/media/proxy?') || !/^https?:\/\//i.test(s)) return url
+  let referer = COVER_REFERER[providerName]
+  if (!referer) {
+    try { referer = `${new URL(s).origin}/` } catch { referer = '' }
+  }
+  const userAgent = COVER_UA_OVERRIDE[providerName] || COVER_UA
+  const headers = encodeHeaders({ Referer: referer, 'User-Agent': userAgent })
+  return `/api/media/proxy?url=${encodeURIComponent(s)}&h=${headers}`
+}
+
+// Rewrites covers on a single-manga or list response, using each item's own
+// provider so a merged list keeps the right Referer per host.
+function withProxiedCovers(res) {
+  if (!res || !res.data) return res
+  const one = (item) =>
+    item && item.coverImage
+      ? { ...item, coverImage: proxyCover(item.coverImage, item.provider) }
+      : item
+  return Array.isArray(res.data)
+    ? { ...res, data: res.data.map(one) }
+    : { ...res, data: one(res.data) }
+}
 const MERGE_ORDER = ['mangadex', 'comick', 'asurascans', 'mangapill', 'atsu', 'allmanga', 'lunarx']
 
 // Cross-link lookups additionally fall back to Kitsu (metadata only, no reader)
@@ -157,26 +203,26 @@ async function mergeLists(fetchByName, limit) {
 }
 
 export async function search(query, limit = 20, offset = 0) {
-  return mergeSearch(query, limit, offset)
+  return withProxiedCovers(await mergeSearch(query, limit, offset))
 }
 
 export async function trending(limit = 20, offset = 0) {
-  return mergeLists((name) => PROVIDERS[name].trending(limit, offset), limit)
+  return withProxiedCovers(await mergeLists((name) => PROVIDERS[name].trending(limit, offset), limit))
 }
 
 export async function latest(limit = 20, offset = 0) {
-  return mergeLists((name) => PROVIDERS[name].latest(limit, offset), limit)
+  return withProxiedCovers(await mergeLists((name) => PROVIDERS[name].latest(limit, offset), limit))
 }
 
 export async function random() {
-  return withFallback((p) => p.random())
+  return withProxiedCovers(await withFallback((p) => p.random()))
 }
 
 export async function lookup(candidates, strict = false) {
   for (const name of LOOKUP_ORDER) {
     try {
       const found = await PROVIDERS[name].lookup(candidates, strict)
-      if (found) return { data: found, provider: name }
+      if (found) return withProxiedCovers({ data: found, provider: name })
     } catch (err) {
       console.error(`[manga] ${name} lookup failed:`, err.message)
     }
@@ -186,7 +232,7 @@ export async function lookup(candidates, strict = false) {
 
 export async function detail(id) {
   const { provider, ref } = splitId(id)
-  return PROVIDERS[provider].detail(ref)
+  return withProxiedCovers(await PROVIDERS[provider].detail(ref))
 }
 
 function byChapterAsc(a, b) {

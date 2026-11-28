@@ -1,8 +1,9 @@
-import { titleScore, normalizeTitle, isDoujinshiOrColored } from './util.js'
+import { titleScore, normalizeTitle, isDoujinshiOrColored, encodeHeaders } from './util.js'
 import { normalizeProvider } from './interface.js'
 import { fetchWithTimeout } from '../utils/http.js'
 
 const API = 'https://api.asurascans.com/api'
+const SITE = 'https://asurascans.com/'
 const PROVIDER = 'asurascans'
 const UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36'
@@ -17,6 +18,14 @@ async function api(path) {
   return res.json()
 }
 
+// The Asura CDN sits behind Cloudflare and answers 403 to a cross-origin <img>
+// request from our origin (Chrome then blocks it as ORB), so covers and chapter
+// pages are loaded through the media proxy with the site's own Referer/UA.
+function proxied(url) {
+  const headers = encodeHeaders({ Referer: SITE, 'User-Agent': UA })
+  return `/api/media/proxy?url=${encodeURIComponent(url)}&h=${headers}`
+}
+
 function stripHtml(text) {
   return String(text || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
 }
@@ -26,7 +35,7 @@ function mapManga(s) {
     id: `${PROVIDER}:${s.slug}`,
     title: s.title,
     description: stripHtml(s.description),
-    coverImage: s.cover || null,
+    coverImage: s.cover ? proxied(s.cover) : null,
     author: s.author || 'Unknown',
     artist: s.artist || null,
     status: s.status || 'unknown',
@@ -137,7 +146,7 @@ export async function pages(ref) {
   const [slug, chapterSlug] = String(ref || '').split(':')
   if (!slug || !chapterSlug) throw new Error('AsuraScans: malformed chapter id')
   const j = await api(`/series/${slug}/chapters/${chapterSlug}`)
-  const urls = (j.data?.chapter?.pages || []).map((p) => p.url).filter(Boolean)
+  const urls = (j.data?.chapter?.pages || []).map((p) => p.url).filter(Boolean).map(proxied)
   return { pages: urls, pagesSd: urls, hash: null, baseUrl: null }
 }
 
