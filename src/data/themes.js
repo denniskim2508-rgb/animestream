@@ -20,6 +20,62 @@ export const THEMES = {
     primaryDark: '#16a34a',
     swatch: '#22C55E',
   },
+  pink: {
+    label: 'Pink',
+    primary: '#ec4899',
+    primaryLight: '#f472b6',
+    primaryDark: '#db2777',
+    swatch: '#EC4899',
+  },
+  red: {
+    label: 'Red',
+    primary: '#ef4444',
+    primaryLight: '#f87171',
+    primaryDark: '#dc2626',
+    swatch: '#EF4444',
+  },
+  orange: {
+    label: 'Orange',
+    primary: '#f97316',
+    primaryLight: '#fb923c',
+    primaryDark: '#ea580c',
+    swatch: '#F97316',
+  },
+  amber: {
+    label: 'Amber',
+    primary: '#f59e0b',
+    primaryLight: '#fbbf24',
+    primaryDark: '#d97706',
+    swatch: '#F59E0B',
+  },
+  lime: {
+    label: 'Lime',
+    primary: '#65a30d',
+    primaryLight: '#a3e635',
+    primaryDark: '#4d7c0f',
+    swatch: '#84CC16',
+  },
+  teal: {
+    label: 'Teal',
+    primary: '#14b8a6',
+    primaryLight: '#2dd4bf',
+    primaryDark: '#0d9488',
+    swatch: '#14B8A6',
+  },
+  cyan: {
+    label: 'Cyan',
+    primary: '#06b6d4',
+    primaryLight: '#22d3ee',
+    primaryDark: '#0891b2',
+    swatch: '#06B6D4',
+  },
+  indigo: {
+    label: 'Indigo',
+    primary: '#6366f1',
+    primaryLight: '#818cf8',
+    primaryDark: '#4f46e5',
+    swatch: '#6366F1',
+  },
 }
 
 export const DEFAULT_THEME = 'purple'

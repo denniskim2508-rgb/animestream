@@ -73,6 +73,8 @@ export default function VideoPlayer() {
     try { return localStorage.getItem('playerFitToScreen') === '1' } catch { return false }
   })
   const [seekFlash, setSeekFlash] = useState(null)
+  const [buffering, setBuffering] = useState(false)
+  const [slowBuffer, setSlowBuffer] = useState(false)
   const [introSkipped, setIntroSkipped] = useState(false)
   const [outroSkipped, setOutroSkipped] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
@@ -93,6 +95,7 @@ export default function VideoPlayer() {
   const volumeRef = useRef(null)
   const volumeHideRef = useRef(null)
   const seekFlashRef = useRef(null)
+  const bufferTimerRef = useRef(null)
   const tapRef = useRef({ at: 0, side: null, timer: null })
 
   const hasNextEpisode = totalEpisodes > 0 && currentEp < totalEpisodes
@@ -534,6 +537,7 @@ export default function VideoPlayer() {
   useEffect(() => () => {
     if (volumeHideRef.current) clearTimeout(volumeHideRef.current)
     if (seekFlashRef.current) clearTimeout(seekFlashRef.current)
+    if (bufferTimerRef.current) clearTimeout(bufferTimerRef.current)
     if (tapRef.current?.timer) clearTimeout(tapRef.current.timer)
   }, [])
 
@@ -542,7 +546,7 @@ export default function VideoPlayer() {
     if (!video) return
 
     const onPlay = () => setPlaying(true)
-    const onPause = () => { setPlaying(false); setShowControls(true) }
+    const onPause = () => { setPlaying(false); setShowControls(true); stopBuffering() }
     const onTimeUpdate = () => {
       setCurrentTime(video.currentTime)
       if (autoplayEnabled && hasNextEpisode && !showNextEpisode && !nextEpTriggeredRef.current) {
@@ -583,6 +587,20 @@ export default function VideoPlayer() {
         setShowSeasonComplete(true)
       }
     }
+    // Buffering: the browser fires `waiting`/`stalled` whenever it runs out of
+    // data (slow connection, seek, new source). A visible spinner tells the
+    // viewer why the picture froze; after a few seconds we also explain that
+    // the connection looks slow.
+    const startBuffering = () => {
+      setBuffering(true)
+      if (bufferTimerRef.current) clearTimeout(bufferTimerRef.current)
+      bufferTimerRef.current = setTimeout(() => setSlowBuffer(true), 4000)
+    }
+    const stopBuffering = () => {
+      if (bufferTimerRef.current) { clearTimeout(bufferTimerRef.current); bufferTimerRef.current = null }
+      setBuffering(false)
+      setSlowBuffer(false)
+    }
 
     video.addEventListener('play', onPlay)
     video.addEventListener('pause', onPause)
@@ -590,6 +608,15 @@ export default function VideoPlayer() {
     video.addEventListener('durationchange', onDurationChange)
     video.addEventListener('loadedmetadata', onLoadedMetadata)
     video.addEventListener('ended', onEnded)
+    video.addEventListener('waiting', startBuffering)
+    video.addEventListener('stalled', startBuffering)
+    video.addEventListener('loadstart', startBuffering)
+    video.addEventListener('playing', stopBuffering)
+    video.addEventListener('canplay', stopBuffering)
+    video.addEventListener('canplaythrough', stopBuffering)
+    video.addEventListener('loadeddata', stopBuffering)
+    video.addEventListener('ended', stopBuffering)
+    video.addEventListener('error', stopBuffering)
     setIntroSkipped(false)
     skipFlagsRef.current = { intro: false, outro: false }
     setOutroSkipped(false)
@@ -600,6 +627,18 @@ export default function VideoPlayer() {
       video.removeEventListener('durationchange', onDurationChange)
       video.removeEventListener('loadedmetadata', onLoadedMetadata)
       video.removeEventListener('ended', onEnded)
+      video.removeEventListener('waiting', startBuffering)
+      video.removeEventListener('stalled', startBuffering)
+      video.removeEventListener('loadstart', startBuffering)
+      video.removeEventListener('playing', stopBuffering)
+      video.removeEventListener('canplay', stopBuffering)
+      video.removeEventListener('canplaythrough', stopBuffering)
+      video.removeEventListener('loadeddata', stopBuffering)
+      video.removeEventListener('ended', stopBuffering)
+      video.removeEventListener('error', stopBuffering)
+      if (bufferTimerRef.current) { clearTimeout(bufferTimerRef.current); bufferTimerRef.current = null }
+      setBuffering(false)
+      setSlowBuffer(false)
     }
   }, [streamData, hasNextEpisode, currentEp, totalEpisodes])
 
@@ -715,9 +754,20 @@ export default function VideoPlayer() {
                   <span className="text-xs font-semibold">10 seconds</span>
                 </div>
               )}
+              {buffering && (
+                <div className="absolute inset-0 z-20 pointer-events-none flex flex-col items-center justify-center gap-3 bg-black/45 backdrop-blur-[1px] text-center px-6">
+                  <Loader2 className="w-10 h-10 text-primary animate-spin" />
+                  <p className="text-sm font-semibold text-white">Buffering…</p>
+                  {slowBuffer && (
+                    <p className="text-xs text-gray-300 max-w-[18rem]">
+                      Your connection is slow. Playback will resume on its own — try a lower quality in Settings if this keeps happening.
+                    </p>
+                  )}
+                </div>
+              )}
               <div
                 className={`absolute inset-0 pointer-events-none transition-opacity duration-300 flex items-center justify-center ${
-                  !playing && showControls ? 'opacity-100' : 'opacity-0'
+                  !playing && showControls && !buffering ? 'opacity-100' : 'opacity-0'
                 }`}
               >
                 <button

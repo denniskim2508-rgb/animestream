@@ -138,12 +138,12 @@ export default function Settings() {
           <div className="space-y-5">
             <div>
               <label className="block text-sm font-medium text-gray-300 mb-3">Theme Accent</label>
-              <div className="flex flex-wrap gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {Object.entries(THEMES).map(([key, theme]) => (
                   <button
                     key={key}
                     onClick={() => setAccent(key)}
-                    className={`flex items-center gap-3 px-4 py-3 rounded-xl border transition-all ${
+                    className={`flex items-center gap-3 px-3 py-2.5 rounded-xl border transition-all ${
                       accent === key
                         ? 'border-white/20 bg-white/10'
                         : 'border-white/5 bg-white/5 hover:bg-white/10'
