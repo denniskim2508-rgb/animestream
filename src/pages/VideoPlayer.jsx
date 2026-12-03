@@ -1,7 +1,7 @@
 import { useParams, Link, useSearchParams, useNavigate } from 'react-router-dom'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import Hls from 'hls.js'
-import { ChevronLeft, Play, Pause, List, SkipForward, SkipBack, AlertCircle, Loader2, RefreshCw, Tv, Volume2, VolumeX, RotateCcw, Maximize, Minimize, Search, Check, BookOpen, Settings } from 'lucide-react'
+import { ChevronLeft, Play, Pause, List, SkipForward, SkipBack, AlertCircle, Loader2, RefreshCw, Tv, Volume2, VolumeX, RotateCcw, Maximize, Minimize, Expand, Shrink, Search, Check, BookOpen, Settings } from 'lucide-react'
 import { fetchMediaById } from '../api/anilist'
 import { resolveStream, getServers, getSources, fetchEpisodeAvailability } from '../api/anikoto'
 import { useAuth } from '../context/AuthContext'
@@ -69,6 +69,10 @@ export default function VideoPlayer() {
   const [showControls, setShowControls] = useState(true)
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [showVolume, setShowVolume] = useState(false)
+  const [fitToScreen, setFitToScreen] = useState(() => {
+    try { return localStorage.getItem('playerFitToScreen') === '1' } catch { return false }
+  })
+  const [seekFlash, setSeekFlash] = useState(null)
   const [introSkipped, setIntroSkipped] = useState(false)
   const [outroSkipped, setOutroSkipped] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
@@ -86,6 +90,10 @@ export default function VideoPlayer() {
   const containerRef = useRef(null)
   const episodeSearchRef = useRef(null)
   const controlsTimeoutRef = useRef(null)
+  const volumeRef = useRef(null)
+  const volumeHideRef = useRef(null)
+  const seekFlashRef = useRef(null)
+  const tapRef = useRef({ at: 0, side: null, timer: null })
 
   const hasNextEpisode = totalEpisodes > 0 && currentEp < totalEpisodes
 
@@ -444,14 +452,89 @@ export default function VideoPlayer() {
     }
   }
 
+  const toggleFitToScreen = () => {
+    setFitToScreen((prev) => {
+      const next = !prev
+      try { localStorage.setItem('playerFitToScreen', next ? '1' : '0') } catch { /* ignore */ }
+      return next
+    })
+    resetControlsTimer()
+  }
+
   const resetControlsTimer = useCallback(() => {
     setShowControls(true)
     if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current)
     controlsTimeoutRef.current = setTimeout(() => {
       if (videoRef.current && !videoRef.current.paused) {
         setShowControls(false)
+        setShowVolume(false)
       }
     }, 3000)
+  }, [])
+
+  // The volume popover only exists while you are using it: it opens on hover
+  // (desktop) or a tap (mobile) and closes itself shortly after the last change.
+  const revealVolume = useCallback(() => {
+    setShowVolume(true)
+    if (volumeHideRef.current) clearTimeout(volumeHideRef.current)
+    volumeHideRef.current = setTimeout(() => setShowVolume(false), 2600)
+  }, [])
+
+  const hoverCapable = () => {
+    try { return window.matchMedia('(hover: hover) and (pointer: fine)').matches } catch { return false }
+  }
+
+  const flashSeek = (side) => {
+    setSeekFlash({ side, key: Date.now() })
+    if (seekFlashRef.current) clearTimeout(seekFlashRef.current)
+    seekFlashRef.current = setTimeout(() => setSeekFlash(null), 550)
+  }
+
+  const handleVideoTap = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect()
+    if (!rect.width || !rect.height) return
+    const ratio = (e.clientX - rect.left) / rect.width
+    const side = ratio < 0.35 ? 'back' : ratio > 0.65 ? 'forward' : 'center'
+    setShowVolume(false)
+
+    if (side === 'center') {
+      togglePlay()
+      return
+    }
+
+    const now = Date.now()
+    const last = tapRef.current
+    if (last.side === side && last.timer && now - last.at < 350) {
+      clearTimeout(last.timer)
+      tapRef.current = { at: 0, side: null, timer: null }
+      seek(side === 'back' ? -10 : 10)
+      flashSeek(side)
+      resetControlsTimer()
+      return
+    }
+
+    // Hold the single-tap play/pause briefly so a second tap on the same side
+    // is treated as a double-tap seek instead of pausing.
+    const timer = setTimeout(() => {
+      tapRef.current = { at: 0, side: null, timer: null }
+      togglePlay()
+    }, 300)
+    tapRef.current = { at: now, side, timer }
+  }
+
+  useEffect(() => {
+    if (!showVolume) return
+    const onPointerDown = (e) => {
+      if (volumeRef.current && !volumeRef.current.contains(e.target)) setShowVolume(false)
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    return () => document.removeEventListener('pointerdown', onPointerDown)
+  }, [showVolume])
+
+  useEffect(() => () => {
+    if (volumeHideRef.current) clearTimeout(volumeHideRef.current)
+    if (seekFlashRef.current) clearTimeout(seekFlashRef.current)
+    if (tapRef.current?.timer) clearTimeout(tapRef.current.timer)
   }, [])
 
   useEffect(() => {
@@ -612,10 +695,26 @@ export default function VideoPlayer() {
             <>
               <video
                 ref={videoRef}
-                className="w-full h-full bg-black cursor-pointer"
+                className="w-full h-full bg-black cursor-pointer select-none touch-manipulation"
+                style={{ objectFit: fitToScreen ? 'cover' : 'contain' }}
                 playsInline
-                onClick={togglePlay}
+                onClick={handleVideoTap}
+                onDoubleClick={(e) => e.preventDefault()}
               />
+              {seekFlash && (
+                <div
+                  key={seekFlash.key}
+                  className={`absolute top-1/2 -translate-y-1/2 w-1/3 h-2/3 pointer-events-none flex flex-col items-center justify-center gap-1 bg-white/15 backdrop-blur-[2px] text-white ${
+                    seekFlash.side === 'back' ? 'left-0 rounded-r-2xl' : 'right-0 rounded-l-2xl'
+                  }`}
+                >
+                  <RotateCcw
+                    className="w-6 h-6"
+                    style={{ transform: seekFlash.side === 'forward' ? 'scaleX(-1)' : 'none' }}
+                  />
+                  <span className="text-xs font-semibold">10 seconds</span>
+                </div>
+              )}
               <div
                 className={`absolute inset-0 pointer-events-none transition-opacity duration-300 flex items-center justify-center ${
                   !playing && showControls ? 'opacity-100' : 'opacity-0'
@@ -685,13 +784,21 @@ export default function VideoPlayer() {
                         <span className="absolute inset-0 flex items-center justify-center text-[7px] font-bold text-white/80">10</span>
                       </div>
                     </button>
-                    <div className="relative" onMouseEnter={() => setShowVolume(true)} onMouseLeave={() => setShowVolume(false)}>
-                      <button onClick={toggleMute} className="p-1 text-white/60 hover:text-white transition-colors">
+                    <div
+                      ref={volumeRef}
+                      className="relative"
+                      onMouseEnter={() => { if (hoverCapable()) revealVolume() }}
+                      onMouseLeave={() => { if (hoverCapable()) setShowVolume(false) }}
+                    >
+                      <button onClick={() => { toggleMute(); revealVolume() }} className="p-1 text-white/60 hover:text-white transition-colors">
                         {muted || volume === 0 ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
                       </button>
-                      <div className={`absolute bottom-full left-1/2 -translate-x-1/2 mb-2 transition-all duration-200 ${
-                        showVolume ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2 pointer-events-none'
-                      }`}>
+                      <div
+                        className={`absolute bottom-full left-1/2 -translate-x-1/2 mb-2 transition-all duration-200 ${
+                          showVolume ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2 pointer-events-none'
+                        }`}
+                        onPointerDown={(e) => e.stopPropagation()}
+                      >
                         <div className="bg-gray-900/95 rounded-lg px-2 py-3 flex items-center justify-center">
                           <input
                             type="range"
@@ -699,7 +806,7 @@ export default function VideoPlayer() {
                             max="1"
                             step="0.05"
                             value={muted ? 0 : volume}
-                            onChange={handleVolumeChange}
+                            onChange={(e) => { handleVolumeChange(e); revealVolume() }}
                             className="w-20 accent-primary cursor-pointer"
                           />
                         </div>
@@ -716,6 +823,15 @@ export default function VideoPlayer() {
                       aria-label="Player settings"
                     >
                       <Settings className="w-5 h-5" />
+                    </button>
+                    <button
+                      onClick={toggleFitToScreen}
+                      className={`p-1 transition-colors ${fitToScreen ? 'text-primary' : 'text-white/60 hover:text-white'}`}
+                      title={fitToScreen ? 'Fit video to screen' : 'Fill screen'}
+                      aria-label={fitToScreen ? 'Fit video to screen' : 'Fill screen'}
+                      aria-pressed={fitToScreen}
+                    >
+                      {fitToScreen ? <Shrink className="w-5 h-5" /> : <Expand className="w-5 h-5" />}
                     </button>
                     <button onClick={toggleFullscreen} className="p-1 text-white/60 hover:text-white transition-colors">
                       {isFullscreen ? <Minimize className="w-5 h-5" /> : <Maximize className="w-5 h-5" />}
