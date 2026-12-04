@@ -4,6 +4,7 @@ import { Search as SearchIcon, X, TrendingUp } from 'lucide-react'
 import { searchAnime, fetchTrendingAnime } from '../api/anilist'
 import { getAllGenres } from '../data/mockData'
 import AnimeCard from '../components/ui/AnimeCard'
+import ErrorState from '../components/ui/ErrorState'
 
 export default function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -11,6 +12,7 @@ export default function SearchPage() {
   const [query, setQuery] = useState(initialQuery)
   const [results, setResults] = useState([])
   const [searching, setSearching] = useState(false)
+  const [error, setError] = useState(null)
   const [trending, setTrending] = useState([])
 
   useEffect(() => {
@@ -28,11 +30,13 @@ export default function SearchPage() {
   const doSearch = useCallback(async (q) => {
     if (!q.trim()) { setResults([]); return }
     setSearching(true)
+    setError(null)
     try {
       const data = await searchAnime(q.trim(), 1, 20)
       setResults(data.results)
-    } catch {
+    } catch (err) {
       setResults([])
+      setError(err?.message || 'Search is unavailable right now.')
     } finally {
       setSearching(false)
     }
@@ -86,6 +90,12 @@ export default function SearchPage() {
                 </div>
               ))}
             </div>
+          ) : error ? (
+            <ErrorState
+              title="Couldn't run that search"
+              message={error}
+              onRetry={() => doSearch(query)}
+            />
           ) : results.length > 0 ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
               {results.map((anime) => (

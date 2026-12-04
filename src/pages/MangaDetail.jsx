@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { BookOpen, Clock, Calendar, User, Pen, Star, Eye, ChevronLeft, Play, Loader2, Tv, Film, ChevronRight } from 'lucide-react'
 import { getMangaDetails, getMangaChapters, getAdaptation } from '../api/manga'
 import { SkeletonPage } from '../components/ui/Skeleton'
+import ErrorState from '../components/ui/ErrorState'
 import { findAnimeForManga } from '../api/crosslink'
 import { useAuth } from '../context/AuthContext'
 
@@ -14,6 +15,7 @@ export default function MangaDetail() {
   const [chaptersEnded, setChaptersEnded] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const [reloadKey, setReloadKey] = useState(0)
   const [chPage, setChPage] = useState(0)
   const [chLoading, setChLoading] = useState(false)
   const [linkedAnime, setLinkedAnime] = useState(null)
@@ -51,7 +53,7 @@ export default function MangaDetail() {
     setAdaptationLoading(false)
 
     return () => { cancelled = true }
-  }, [id])
+  }, [id, reloadKey])
 
   useEffect(() => {
     let cancelled = false
@@ -152,7 +154,11 @@ export default function MangaDetail() {
   if (loading) return <SkeletonPage />
   if (error) return (
     <div className="min-h-screen bg-gray-950 flex items-center justify-center">
-      <p className="text-red-400">{error}</p>
+      <ErrorState
+        title="Couldn't load this manga"
+        message={error}
+        onRetry={() => setReloadKey((k) => k + 1)}
+      />
     </div>
   )
   if (!manga) return null

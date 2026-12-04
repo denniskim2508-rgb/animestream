@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useSearchParams, Link } from 'react-router-dom'
 import { Search, Loader2, BookOpen, Eye } from 'lucide-react'
 import { searchManga, getTrendingManga, getLatestManga } from '../api/manga'
+import ErrorState from '../components/ui/ErrorState'
 
 function MangaCard({ manga }) {
   return (
@@ -35,11 +36,14 @@ export default function MangaSearch() {
   const [results, setResults] = useState([])
   const [loading, setLoading] = useState(false)
   const [loadedAll, setLoadedAll] = useState(false)
+  const [error, setError] = useState(null)
+  const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
     let cancelled = false
     if (!query && !sort) return
     setLoading(true)
+    setError(null)
     setResults([])
     setLoadedAll(false)
 
@@ -49,11 +53,16 @@ export default function MangaSearch() {
 
     fetcher.then((res) => {
       if (!cancelled) { setResults(res.data); setLoadedAll(true) }
-    }).catch(() => { if (!cancelled) setLoadedAll(true) })
+    }).catch((err) => {
+      if (!cancelled) {
+        setError(err?.message || 'Manga search is unavailable right now.')
+        setLoadedAll(true)
+      }
+    })
       .finally(() => { if (!cancelled) setLoading(false) })
 
     return () => { cancelled = true }
-  }, [query, sort])
+  }, [query, sort, reloadKey])
 
   const handleSearch = (e) => {
     e.preventDefault()
@@ -80,6 +89,12 @@ export default function MangaSearch() {
 
         {loading ? (
           <div className="flex items-center justify-center py-20"><Loader2 className="w-8 h-8 text-primary animate-spin" /></div>
+        ) : error ? (
+          <ErrorState
+            title="Couldn't load results"
+            message={error}
+            onRetry={() => setReloadKey((k) => k + 1)}
+          />
         ) : results.length > 0 ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
             {results.map((manga) => <MangaCard key={manga.id} manga={manga} />)}

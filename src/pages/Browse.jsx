@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import AnimeCard from '../components/ui/AnimeCard'
+import ErrorState from '../components/ui/ErrorState'
 import { fetchBrowse } from '../api/anilist'
 import { getAllGenres } from '../data/mockData'
 import { SlidersHorizontal, ChevronRight } from 'lucide-react'
@@ -174,16 +175,11 @@ export default function Browse() {
           ))}
         </div>
       ) : error ? (
-        <div className="text-center py-20">
-          <p className="text-white text-lg font-semibold">Couldn't load anime</p>
-          <p className="text-sm text-gray-400 mt-2 max-w-md mx-auto">{error}</p>
-          <button
-            onClick={() => { setPage(1); loadAnime(1) }}
-            className="mt-6 px-8 py-3 bg-primary hover:bg-primary-dark text-white font-semibold rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950"
-          >
-            Try again
-          </button>
-        </div>
+        <ErrorState
+          title="Couldn't load anime"
+          message={error}
+          onRetry={() => { setPage(1); loadAnime(1) }}
+        />
       ) : anime.length > 0 ? (
         <>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">

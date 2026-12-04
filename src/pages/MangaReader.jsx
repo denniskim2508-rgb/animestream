@@ -5,6 +5,7 @@ import { getChapterPages, getMangaChapters, getMangaDetails } from '../api/manga
 import { findAnimeForManga } from '../api/crosslink'
 import { useAuth } from '../context/AuthContext'
 import ReaderSettingsPanel from '../components/ReaderSettingsPanel'
+import ErrorState from '../components/ui/ErrorState'
 import {
   DEFAULT_READER_SETTINGS,
   loadReaderSettings,
@@ -459,16 +460,19 @@ export default function MangaReader() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-black flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-red-400 mb-4">{error}</p>
-          <button
-            onClick={() => navigate(`/manga/${id}`)}
-            className="px-4 py-2 bg-primary text-white rounded-lg text-sm"
-          >
-            Back to Details
-          </button>
-        </div>
+      <div className="min-h-screen bg-black flex flex-col items-center justify-center">
+        <ErrorState
+          title="Couldn't load this chapter"
+          message={error}
+          onRetry={() => window.location.reload()}
+          retryLabel="Reload chapter"
+        />
+        <button
+          onClick={() => navigate(`/manga/${id}`)}
+          className="px-4 py-2 bg-primary text-white rounded-lg text-sm -mt-8"
+        >
+          Back to Details
+        </button>
       </div>
     )
   }

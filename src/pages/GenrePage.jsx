@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { fetchByGenre } from '../api/anilist'
 import { getAllGenres } from '../data/mockData'
 import AnimeCard from '../components/ui/AnimeCard'
+import ErrorState from '../components/ui/ErrorState'
 
 export default function GenrePage() {
   const { genreId } = useParams()
@@ -13,18 +14,21 @@ export default function GenrePage() {
 
   const [anime, setAnime] = useState([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
   const [page, setPage] = useState(1)
   const [hasNext, setHasNext] = useState(false)
 
   const load = useCallback(async (pageNum) => {
     setLoading(true)
+    setError(null)
     try {
       const data = await fetchByGenre(genreName, pageNum, 20)
       if (pageNum === 1) setAnime(data.results)
       else setAnime((prev) => [...prev, ...data.results])
       setHasNext(data.pageInfo.hasNextPage)
-    } catch {
+    } catch (err) {
       if (pageNum === 1) setAnime([])
+      setError(err?.message || 'This genre could not be loaded.')
     } finally {
       setLoading(false)
     }
@@ -60,6 +64,12 @@ export default function GenrePage() {
             </div>
           ))}
         </div>
+      ) : error ? (
+        <ErrorState
+          title={`Couldn't load ${genreName}`}
+          message={error}
+          onRetry={() => { setPage(1); load(1) }}
+        />
       ) : anime.length > 0 ? (
         <>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">

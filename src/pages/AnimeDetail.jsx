@@ -9,6 +9,7 @@ import GenreTag from '../components/ui/GenreTag'
 import AnimeCard from '../components/ui/AnimeCard'
 import ShowMore from '../components/ui/ShowMore'
 import { SkeletonPage } from '../components/ui/Skeleton'
+import ErrorState from '../components/ui/ErrorState'
 import { findMangaForAnime } from '../api/crosslink'
 
 export default function AnimeDetail() {
@@ -17,6 +18,7 @@ export default function AnimeDetail() {
   const [recommendations, setRecommendations] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const [reloadKey, setReloadKey] = useState(0)
   const [activeTab, setActiveTab] = useState('overview')
   const [epPage, setEpPage] = useState(0)
   const [hasSub, setHasSub] = useState(false)
@@ -50,7 +52,7 @@ export default function AnimeDetail() {
       })
 
     return () => { cancelled = true }
-  }, [id])
+  }, [id, reloadKey])
 
   useEffect(() => {
     if (!id) return
@@ -86,12 +88,12 @@ export default function AnimeDetail() {
 
   if (!anime || error) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold text-white mb-2">Anime Not Found</h1>
-          <p className="text-gray-400 mb-4">{error || 'This anime could not be loaded'}</p>
-          <Link to="/home" className="text-primary-light hover:underline">Go Home</Link>
-        </div>
+      <div className="min-h-screen bg-gray-950 flex items-center justify-center">
+        <ErrorState
+          title="Couldn't load this anime"
+          message={error || 'This anime could not be loaded. It may have been removed, or the catalog is temporarily unavailable.'}
+          onRetry={() => setReloadKey((k) => k + 1)}
+        />
       </div>
     )
   }

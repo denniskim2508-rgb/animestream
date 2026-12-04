@@ -6,6 +6,7 @@ import App from './App.jsx'
 import RouteTitle from './components/RouteTitle.jsx'
 import { AuthProvider } from './context/AuthContext.jsx'
 import OfflineBanner from './components/ui/OfflineBanner.jsx'
+import ErrorBoundary from './components/ErrorBoundary.jsx'
 import './index.css'
 
 const queryClient = new QueryClient({
@@ -36,8 +37,10 @@ createRoot(document.getElementById('root')).render(
       <BrowserRouter>
         <AuthProvider>
           <RouteTitle />
-          <OfflineBanner />
-          <App />
+          <ErrorBoundary>
+            <OfflineBanner />
+            <App />
+          </ErrorBoundary>
         </AuthProvider>
       </BrowserRouter>
     </QueryClientProvider>

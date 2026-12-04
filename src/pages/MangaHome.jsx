@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Search, TrendingUp, Clock, Shuffle, BookOpen, Star, Eye, Loader2 } from 'lucide-react'
 import { getTrendingManga, getLatestManga, getRandomManga, searchManga } from '../api/manga'
 import { SkeletonCarousel } from '../components/ui/Skeleton'
+import ErrorState from '../components/ui/ErrorState'
 
 function MangaCard({ manga }) {
   return (
@@ -55,13 +56,13 @@ export default function MangaHome() {
   const [randomManga, setRandomManga] = useState(null)
   const queryClient = useQueryClient()
 
-  const { data: trending, isLoading: trendingLoading } = useQuery({
+  const { data: trending, isLoading: trendingLoading, isError: trendingError, refetch: refetchTrending } = useQuery({
     queryKey: ['mangaTrending'],
     queryFn: () => getTrendingManga(20),
     staleTime: 5 * 60 * 1000,
   })
 
-  const { data: latest, isLoading: latestLoading } = useQuery({
+  const { data: latest, isLoading: latestLoading, isError: latestError, refetch: refetchLatest } = useQuery({
     queryKey: ['mangaLatest'],
     queryFn: () => getLatestManga(20),
     staleTime: 5 * 60 * 1000,
@@ -138,6 +139,12 @@ export default function MangaHome() {
           <SkeletonCarousel />
           <SkeletonCarousel />
         </div>
+      ) : (trendingError || latestError) && !trending && !latest ? (
+        <ErrorState
+          title="Couldn't load manga"
+          message="The manga catalog didn't respond. Check your connection or try again in a moment."
+          onRetry={() => { refetchTrending(); refetchLatest() }}
+        />
       ) : (
         <>
           <section className="mb-8 px-4 sm:px-6 lg:px-8">

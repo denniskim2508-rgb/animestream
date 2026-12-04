@@ -5,6 +5,7 @@ import AnimeCarousel from '../components/ui/AnimeCarousel'
 import ContinueWatchingCard from '../components/ui/ContinueWatchingCard'
 import CommunityComments from '../components/CommunityComments'
 import { SkeletonBanner, SkeletonCarousel } from '../components/ui/Skeleton'
+import ErrorState from '../components/ui/ErrorState'
 import { fetchHomepageData, fetchPopularMovies, fetchTopRatedMovies } from '../api/anilist'
 import { fetchRecentEpisodes } from '../api/anikoto'
 import { getAllGenres } from '../data/mockData'
@@ -16,7 +17,7 @@ export default function Home() {
   const { user, removeContinueWatching } = useAuth()
   const [cwList, setCwList] = useState([])
 
-  const { data: home, isLoading } = useQuery({
+  const { data: home, isLoading, isError, refetch } = useQuery({
     queryKey: ['homepage'],
     queryFn: () => fetchHomepageData(10),
     staleTime: 5 * 60 * 1000,
@@ -64,6 +65,14 @@ export default function Home() {
         <SkeletonBanner />
       ) : heroAnime?.length ? (
         <HeroBanner animeList={heroAnime.slice(0, 5)} />
+      ) : isError ? (
+        <div className="w-full h-[70vh] min-h-[500px] max-h-[800px] bg-gray-900 flex items-center justify-center">
+          <ErrorState
+            title="Couldn't load the homepage"
+            message="The anime catalog didn't respond. Check your connection or try again in a moment."
+            onRetry={() => refetch()}
+          />
+        </div>
       ) : (
         <div className="w-full h-[70vh] min-h-[500px] max-h-[800px] bg-gray-900 flex items-center justify-center">
           <p className="text-gray-400">Unable to load featured anime</p>
