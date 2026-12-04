@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import App from './App.jsx'
 import RouteTitle from './components/RouteTitle.jsx'
 import { AuthProvider } from './context/AuthContext.jsx'
+import OfflineBanner from './components/ui/OfflineBanner.jsx'
 import './index.css'
 
 const queryClient = new QueryClient({
@@ -18,12 +19,24 @@ const queryClient = new QueryClient({
   },
 })
 
+// Installed-app support: the worker caches the shell and hashed assets so the
+// app opens instantly and still boots with no connection. Production only, so
+// `vite dev` keeps seeing every change instead of a cached bundle.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {
+      // Non-fatal: the app works exactly as before without the worker.
+    })
+  })
+}
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <AuthProvider>
           <RouteTitle />
+          <OfflineBanner />
           <App />
         </AuthProvider>
       </BrowserRouter>

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import {
   ArrowLeft, Palette, Globe, Eye, EyeOff, User, Mail, Lock,
-  Save, CheckCircle, LogOut, Monitor, SkipForward, AlertTriangle,
+  Save, CheckCircle, LogOut, Monitor, SkipForward, AlertTriangle, Download,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { THEMES } from '../data/themes'
@@ -41,8 +41,26 @@ export default function Settings() {
   const [saved, setSaved] = useState(false)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const [passwordResetSent, setPasswordResetSent] = useState(false)
+  const [installPrompt, setInstallPrompt] = useState(null)
+  const [installed, setInstalled] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia?.('(display-mode: standalone)').matches,
+  )
+  const isIos = typeof navigator !== 'undefined' && /iPad|iPhone|iPod/.test(navigator.userAgent)
 
   useEffect(() => { applySettings(settings) }, [])
+
+  // Chrome/Edge/Android hand over an install event; we keep it until the user
+  // actually asks to install. Other browsers show their own menu entry instead.
+  useEffect(() => {
+    const onPrompt = (e) => { e.preventDefault(); setInstallPrompt(e) }
+    const onInstalled = () => { setInstalled(true); setInstallPrompt(null) }
+    window.addEventListener('beforeinstallprompt', onPrompt)
+    window.addEventListener('appinstalled', onInstalled)
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onPrompt)
+      window.removeEventListener('appinstalled', onInstalled)
+    }
+  }, [])
 
   if (!user) return <Navigate to="/login" replace />
 
@@ -63,6 +81,14 @@ export default function Settings() {
     await updateProfileField({ name: name.trim() })
     setSaved(true)
     setTimeout(() => setSaved(false), 2000)
+  }
+
+  const handleInstall = async () => {
+    if (!installPrompt) return
+    installPrompt.prompt()
+    const choice = await installPrompt.userChoice
+    if (choice?.outcome === 'accepted') setInstalled(true)
+    setInstallPrompt(null)
   }
 
   const handleResetPassword = async () => {
@@ -256,6 +282,32 @@ export default function Settings() {
             ))}
           </div>
         </section>
+
+        {!installed && (
+          <section className="bg-surface rounded-2xl border border-white/5 p-6">
+            <h2 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+              <Download className="w-5 h-5 text-primary" /> Install App
+            </h2>
+            <p className="text-sm text-gray-400 mb-4">
+              Put Kaisen X on your home screen. It opens full screen, starts faster and keeps the
+              app shell working when the connection drops.
+            </p>
+            {installPrompt ? (
+              <button
+                onClick={handleInstall}
+                className="px-4 py-2.5 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-xl transition-colors flex items-center gap-2"
+              >
+                <Download className="w-4 h-4" /> Install Kaisen X
+              </button>
+            ) : (
+              <p className="text-xs text-gray-500">
+                {isIos
+                  ? 'On iPhone or iPad: tap Share, then "Add to Home Screen".'
+                  : 'Open your browser menu and choose "Install app" or "Add to Home screen".'}
+              </p>
+            )}
+          </section>
+        )}
 
         <section className="bg-surface rounded-2xl border border-white/5 p-6">
           <h2 className="text-lg font-semibold text-white mb-2 flex items-center gap-2">
