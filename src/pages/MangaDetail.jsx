@@ -284,7 +284,9 @@ export default function MangaDetail() {
           </h2>
 
           {chapters.length === 0 && !chLoading ? (
-            <p className="text-gray-500 text-sm">No chapters available.</p>
+            <p className="text-gray-500 text-sm">
+              No readable chapters for this title yet — the sources that host it didn't return any. Try again in a moment.
+            </p>
           ) : (
             <div className="space-y-1">
               {chapters.map((ch) => (

@@ -33,7 +33,20 @@ const PROVIDERS = {
   lunarx: lunarx.provider,
   kitsu: kitsu.provider,
 }
-const FALLBACK_ORDER = ['mangadex', 'comick', 'asurascans', 'mangapill', 'atsu', 'allmanga', 'lunarx']
+// Only providers that can serve a manga end to end are fanned out. The others
+// stay registered above so older ids still resolve, but they are out of every
+// automatic list/fallback:
+//   - atsu     answers Cloudflare 403 to every request from a datacenter IP;
+//   - lunarx   no longer accepts API connections at all (7-10s of hanging per
+//              call, which is what stretched list requests to ~20s);
+//   - comick   has open /v1.0/search but Cloudflare-challenges /comic/* and
+//              /chapter/*, so its cards showed up in lists and then dead-ended
+//              on detail, chapters and pages;
+//   - allmanga returns metadata and chapter lists but its reader answers
+//              NEED_CAPTCHA, so an AllManga-only title could never be read
+//              (the cross-provider page fallback only rescues the ~2 in 6 that
+//              also exist on a readable source).
+const FALLBACK_ORDER = ['mangadex', 'asurascans', 'mangapill']
 
 // ── Cover proxying ────────────────────────────────────────────
 // Chrome refuses several provider cover hosts when they are loaded straight
@@ -80,7 +93,47 @@ function withProxiedCovers(res) {
     ? { ...res, data: res.data.map(one) }
     : { ...res, data: one(res.data) }
 }
-const MERGE_ORDER = ['mangadex', 'comick', 'asurascans', 'mangapill', 'atsu', 'allmanga', 'lunarx']
+const MERGE_ORDER = ['mangadex', 'asurascans', 'mangapill']
+
+// Parallel fan-out needs a hard ceiling. Providers answer in ~0.3-1s, so a
+// provider still silent after this long is stalled (dead host, hung TLS
+// handshake, Cloudflare challenge) and must not hold up the merged list that
+// every other provider has already produced.
+const LIST_BUDGET_MS = 6000
+const SEARCH_BUDGET_MS = 5000
+const READ_BUDGET_MS = 10000
+// Chapter lists can legitimately take longer (ComicK pages through its whole
+// catalog), so they get a looser ceiling — still bounded, so a stalled provider
+// cannot hold the reader hostage.
+const CHAPTER_BUDGET_MS = 15000
+
+const NO_PAGES = { pages: [], pagesSd: [], hash: null, baseUrl: null }
+
+function withBudget(promise, ms, label, fallback = { data: [], total: 0 }) {
+  return new Promise((resolve, reject) => {
+    let settled = false
+    const timer = setTimeout(() => {
+      if (settled) return
+      settled = true
+      console.warn(`[manga] ${label} exceeded ${ms}ms budget`)
+      resolve(fallback)
+    }, ms)
+    promise.then(
+      (value) => {
+        if (settled) return
+        settled = true
+        clearTimeout(timer)
+        resolve(value)
+      },
+      (err) => {
+        if (settled) return
+        settled = true
+        clearTimeout(timer)
+        reject(err)
+      }
+    )
+  })
+}
 
 // Cross-link lookups additionally fall back to Kitsu (metadata only, no reader)
 // as a last resort so obscure titles still surface as manga info.
@@ -159,7 +212,7 @@ async function mergeSearch(query, limit, offset) {
   // Fetch extra from each provider because deduping can shrink the set.
   const want = Math.max(limit * 2, 30)
   const settled = await Promise.allSettled(
-    MERGE_ORDER.map((name) => PROVIDERS[name].search(query, want, offset))
+    MERGE_ORDER.map((name) => withBudget(PROVIDERS[name].search(query, want, offset), LIST_BUDGET_MS, `${name} search`))
   )
   const results = settled.flatMap((r) => settledData(r).data)
   const merged = dropBookVersionDupes(dedupeByTitle(results))
@@ -178,7 +231,9 @@ async function mergeSearch(query, limit, offset) {
 // as[0], md[1], ...) with title dedupe, so curated lists mix Japanese mainstream
 // with manhwa/webtoon titles that may only rank on one provider.
 async function mergeLists(fetchByName, limit) {
-  const settled = await Promise.allSettled(MERGE_ORDER.map(fetchByName))
+  const settled = await Promise.allSettled(
+    MERGE_ORDER.map((name) => withBudget(fetchByName(name), LIST_BUDGET_MS, `${name} list`))
+  )
   const lists = Object.fromEntries(
     MERGE_ORDER.map((name, i) => [name, settledData(settled[i]).data])
   )
@@ -324,7 +379,11 @@ export async function chapters(id, lang = 'en', limit = 100, offset = 0) {
 
   // The owning provider serves the list directly when it has readable chapters.
   try {
-    const primary = await PROVIDERS[provider].chapters(ref, lang, limit, offset)
+    const primary = await withBudget(
+      PROVIDERS[provider].chapters(ref, lang, limit, offset),
+      CHAPTER_BUDGET_MS,
+      `${provider} chapters`
+    )
     if (!isEmpty(primary)) resolved = primary
   } catch (err) {
     console.error(`[manga] ${provider} chapters failed:`, err.message)
@@ -337,7 +396,11 @@ export async function chapters(id, lang = 'en', limit = 100, offset = 0) {
     const byId = rememberedProvider(id)
     if (byId?.provider && byId.provider !== provider && byId.sourceId) {
       try {
-        const res = await PROVIDERS[byId.provider].chapters(splitId(byId.sourceId).ref, lang, limit, offset)
+        const res = await withBudget(
+          PROVIDERS[byId.provider].chapters(splitId(byId.sourceId).ref, lang, limit, offset),
+          CHAPTER_BUDGET_MS,
+          `${byId.provider} chapters`
+        )
         if (!isEmpty(res)) {
           rememberProvider(id, byId.provider, byId.sourceId)
           resolved = res
@@ -369,7 +432,11 @@ export async function chapters(id, lang = 'en', limit = 100, offset = 0) {
         const byTitle = rememberedProvider(key)
         if (byTitle?.provider && byTitle.provider !== provider && byTitle.sourceId) {
           try {
-            const res = await PROVIDERS[byTitle.provider].chapters(splitId(byTitle.sourceId).ref, lang, limit, offset)
+            const res = await withBudget(
+              PROVIDERS[byTitle.provider].chapters(splitId(byTitle.sourceId).ref, lang, limit, offset),
+              CHAPTER_BUDGET_MS,
+              `${byTitle.provider} chapters`
+            )
             if (!isEmpty(res)) {
               rememberProvider(id, byTitle.provider, byTitle.sourceId)
               resolved = res
@@ -383,17 +450,29 @@ export async function chapters(id, lang = 'en', limit = 100, offset = 0) {
         }
         if (resolved) break
 
-        const src = await findChapterSource(title, provider)
-        if (!src) continue
-        const res = await PROVIDERS[src.name].chapters(splitId(src.id).ref, lang, limit, offset)
-        if (!isEmpty(res)) {
-          rememberProvider(id, src.name, src.id)
-          rememberProvider(key, src.name, src.id)
-          resolved = res
-          sourceProvider = src.name
-          source = src.id
-          break
+        // Try every provider that matched the title, best match first. One
+        // provider's failure (Cloudflare 403, removed series) must not throw
+        // away the answer another provider can serve.
+        const sources = await findChapterSources(title, provider)
+        for (const src of sources) {
+          try {
+            const res = await withBudget(
+              PROVIDERS[src.name].chapters(splitId(src.id).ref, lang, limit, offset),
+              CHAPTER_BUDGET_MS,
+              `${src.name} chapters`
+            )
+            if (isEmpty(res)) continue
+            rememberProvider(id, src.name, src.id)
+            rememberProvider(key, src.name, src.id)
+            resolved = res
+            sourceProvider = src.name
+            source = src.id
+            break
+          } catch (err) {
+            console.error(`[manga] ${src.name} chapters failed:`, err.message)
+          }
         }
+        if (resolved) break
       }
     } catch (err) {
       console.error('[manga] chapter fallback failed:', err.message)
@@ -410,28 +489,38 @@ export async function chapters(id, lang = 'en', limit = 100, offset = 0) {
 // strict word-subset matches (titleScore) are preferred; a fuzzy Dice score is
 // used for titles that differ only by localization (e.g. "wa Koi o Suru" vs
 // "wa Koi wo Suru") where a strict match would miss the same series.
-async function findChapterSource(title, excludeProvider) {
+//
+// Returns every provider that matched, best first (one entry per provider).
+// Callers walk the list until one actually serves data, because the
+// best-scoring provider can be the one that is failing right now.
+async function findChapterSources(title, excludeProvider) {
   const names = FALLBACK_ORDER.filter((name) => name !== excludeProvider)
   const settled = await Promise.allSettled(
     names.map((name) =>
-      PROVIDERS[name].search(title, 20, 0).catch((err) => {
-        console.error(`[manga] ${name} chapter-source search failed:`, err.message)
-        return { data: [] }
-      })
+      withBudget(PROVIDERS[name].search(title, 20, 0), SEARCH_BUDGET_MS, `${name} chapter-source search`).catch(
+        (err) => {
+          console.error(`[manga] ${name} chapter-source search failed:`, err.message)
+          return { data: [] }
+        }
+      )
     )
   )
-  let best = { score: 0, src: null }
+  const ranked = []
   settled.forEach((r, i) => {
     if (r.status === 'rejected') return
+    let best = null
+    let bestScore = 0
     for (const item of r.value.data) {
       const score = scoreCandidate(title, item)
-      if (score > best.score) {
-        best.score = score
-        best.src = { name: names[i], id: item.id }
+      if (score > bestScore) {
+        bestScore = score
+        best = item
       }
     }
+    if (best && bestScore >= 0.6) ranked.push({ score: bestScore, name: names[i], id: best.id })
   })
-  return best.score >= 0.6 ? best.src : null
+  ranked.sort((a, b) => b.score - a.score)
+  return ranked
 }
 
 function fuzzyTitleScore(query, title) {
@@ -546,31 +635,23 @@ async function fallbackPages(chapterId, provider, mangaId, chapterNum) {
     const key = normalizeTitle(t)
     if (!key || seen.has(key)) continue
     seen.add(key)
-    for (const name of FALLBACK_ORDER) {
-      if (name === provider) continue
+    // Providers are searched in parallel, then tried best-match first: doing
+    // this one provider at a time meant a chapter could wait on four slow
+    // searches before reaching the provider that actually had the pages.
+    const sources = await findChapterSources(t, provider)
+    for (const src of sources) {
       try {
-        const res = await PROVIDERS[name].search(t, 20, 0)
-        let best = null
-        let bestScore = 0
-        for (const item of res.data) {
-          const score = scoreCandidate(t, item)
-          if (score > bestScore) {
-            bestScore = score
-            best = item
-          }
-        }
-        if (!best || bestScore < 0.6) continue
-        const { data } = await PROVIDERS[name].chapters(splitId(best.id).ref, 'en', 500, 0)
+        const { data } = await PROVIDERS[src.name].chapters(splitId(src.id).ref, 'en', 500, 0)
         const match = data.find((c) => c.chapter != null && Math.abs(c.chapter - num) < 0.001)
         if (!match) continue
-        const pagesRes = await PROVIDERS[name].pages(splitId(match.id).ref)
+        const pagesRes = await PROVIDERS[src.name].pages(splitId(match.id).ref)
         if (validPageUrls(pagesRes.pages)) {
-          console.log(`[manga] pages fallback ok | chapter=${match.id} | provider=${name} | pages=${pagesRes.pages.length}`)
-          return { ...pagesRes, provider: name, source: match.id }
+          console.log(`[manga] pages fallback ok | chapter=${match.id} | provider=${src.name} | pages=${pagesRes.pages.length}`)
+          return { ...pagesRes, provider: src.name, source: match.id }
         }
-        console.warn(`[manga] pages fallback ${name}: chapter ${match.id} has no readable pages`)
+        console.warn(`[manga] pages fallback ${src.name}: chapter ${match.id} has no readable pages`)
       } catch (err) {
-        console.error(`[manga] pages fallback ${name} failed:`, err.message)
+        console.error(`[manga] pages fallback ${src.name} failed:`, err.message)
       }
     }
   }
@@ -581,10 +662,10 @@ export async function pages(chapterId, { mangaId, chapterNum } = {}) {
   const { provider, ref } = splitId(chapterId)
   let primary
   try {
-    primary = await PROVIDERS[provider].pages(ref)
+    primary = await withBudget(PROVIDERS[provider].pages(ref), READ_BUDGET_MS, `${provider} pages`, NO_PAGES)
   } catch (err) {
     console.error(`[manga] ${provider} pages failed:`, err.message)
-    primary = { pages: [], pagesSd: [], hash: null, baseUrl: null }
+    primary = NO_PAGES
   }
   if (validPageUrls(primary.pages)) return { ...primary, provider }
 
