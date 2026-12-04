@@ -32,7 +32,11 @@ import {
   saveAudioPreferenceManual,
   derivePreferredAudio,
 } from '../utils/videoSettings'
-import { DEFAULT_WATCH_STATUS, isValidWatchStatus } from '../utils/watchlist'
+import { DEFAULT_WATCH_STATUS, isValidWatchStatus, normalizeWatchlist } from '../utils/watchlist'
+
+// An imported list can be long; this keeps a single Firestore document well
+// inside its size limit (entries carry a title and a cover URL each).
+const WATCHLIST_IMPORT_LIMIT = 500
 
 const AuthContext = createContext(null)
 
@@ -265,6 +269,44 @@ export function AuthProvider({ children }) {
     setUser((prev) => ({ ...prev, watchlist: updated }))
   }, [user])
 
+  // Bulk add for list imports: one write instead of one per title, entries
+  // already in the watchlist keep their current tracking state, and anything
+  // duplicated inside the import is only added once.
+  const importWatchlist = useCallback(async (entries) => {
+    const u = userRef.current
+    const incoming = Array.isArray(entries) ? entries : []
+    if (!u) return { added: 0, duplicates: 0, overflow: 0 }
+
+    const existing = normalizeWatchlist(u.watchlist || [])
+    const seen = new Set(existing.map((item) => String(item.id)))
+    const fresh = []
+    for (const entry of incoming) {
+      if (!entry || entry.id == null) continue
+      const key = String(entry.id)
+      if (seen.has(key)) continue
+      seen.add(key)
+      fresh.push({
+        id: entry.id,
+        title: entry.title || `Anime #${entry.id}`,
+        coverImage: entry.coverImage || null,
+        episodes: entry.episodes || 0,
+        status: entry.status || null,
+        watchStatus: isValidWatchStatus(entry.watchStatus) ? entry.watchStatus : DEFAULT_WATCH_STATUS,
+        addedAt: entry.addedAt || Date.now(),
+      })
+    }
+
+    const added = fresh.slice(0, WATCHLIST_IMPORT_LIMIT)
+    const updated = [...existing, ...added]
+    await updateDoc(doc(db, 'users', u.uid), { watchlist: updated })
+    setUser((prev) => ({ ...prev, watchlist: updated }))
+    return {
+      added: added.length,
+      duplicates: incoming.length - fresh.length,
+      overflow: fresh.length - added.length,
+    }
+  }, [])
+
   const setWatchlistStatus = useCallback(async (animeId, watchStatus) => {
     if (!user || !isValidWatchStatus(watchStatus)) return
     const updated = (user.watchlist || []).map((item) => {
@@ -483,6 +525,7 @@ export function AuthProvider({ children }) {
         resetPassword,
         toggleFavorite,
         toggleWatchlist,
+        importWatchlist,
         setWatchlistStatus,
         addContinueWatching,
         updateContinueWatchingProgress,

@@ -453,6 +453,93 @@ export async function searchMangaAnilist(search, page = 1, perPage = 5) {
   return data.Page.media
 }
 
+// ---------------------------------------------------------------------------
+// AniList list import
+// ---------------------------------------------------------------------------
+// Reading someone else's list needs no OAuth: MediaListCollection is a public
+// query, so the import runs straight from the browser like the rest of the API.
+// Private or hidden lists come back as `null`, which the caller reports.
+
+const USER_LIST_QUERY = `
+  query ($userName: String) {
+    MediaListCollection(userName: $userName, type: ANIME) {
+      lists {
+        name
+        entries {
+          status
+          media {
+            id
+            title { english romaji }
+            coverImage { large medium }
+            episodes
+            status
+          }
+        }
+      }
+    }
+  }
+`
+
+// AniList list names map onto the tracking states this app already uses.
+const LIST_STATUS_TO_WATCH_STATUS = {
+  CURRENT: 'watching',
+  REPEATING: 'watching',
+  COMPLETED: 'completed',
+  PLANNING: 'planning',
+  DROPPED: 'dropped',
+  PAUSED: 'onhold',
+}
+
+// Accepts a bare username, an @handle, or a pasted profile URL.
+export function parseAniListUserName(input) {
+  const raw = String(input || '').trim()
+  if (!raw) return ''
+  const fromUrl = raw.match(/anilist\.co\/user\/([^/?#\s]+)/i)
+  if (fromUrl) return decodeURIComponent(fromUrl[1])
+  return raw.replace(/^@/, '').replace(/[/?#].*$/, '').trim()
+}
+
+// Returns watchlist entries in the shape the app stores, newest state included.
+export async function fetchAniListUserList(input) {
+  const userName = parseAniListUserName(input)
+  if (!userName) throw new Error('Enter your AniList username or profile link.')
+
+  let data
+  try {
+    data = await anilistFetch(USER_LIST_QUERY, { userName })
+  } catch (err) {
+    if (/not found|404/i.test(err.message || '')) {
+      throw new Error(`No AniList account called "${userName}".`)
+    }
+    throw new Error('AniList could not be reached. Try again in a moment.')
+  }
+
+  const collection = data && data.MediaListCollection
+  if (!collection) {
+    throw new Error(`Could not read ${userName}'s list. Set it to public on AniList and try again.`)
+  }
+
+  const entries = []
+  const seen = new Set()
+  for (const list of collection.lists || []) {
+    for (const entry of list.entries || []) {
+      const media = entry && entry.media
+      if (!media || !media.id || seen.has(media.id)) continue
+      seen.add(media.id)
+      entries.push({
+        id: media.id,
+        title: media.title?.english || media.title?.romaji || `Anime #${media.id}`,
+        coverImage: media.coverImage?.large || media.coverImage?.medium || null,
+        episodes: media.episodes || 0,
+        status: media.status || null,
+        watchStatus: LIST_STATUS_TO_WATCH_STATUS[entry.status] || 'planning',
+        addedAt: Date.now(),
+      })
+    }
+  }
+  return entries
+}
+
 const ANILIST_GENRES = [
   'Action', 'Adventure', 'Comedy', 'Drama', 'Ecchi', 'Fantasy', 'Horror',
   'Mahou Shoujo', 'Mecha', 'Music', 'Mystery', 'Psychological', 'Romance',

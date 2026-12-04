@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
-import { Search, Bell, Menu, X, User, ChevronDown, LogOut, Settings, Crown, Film, Play, List, Download, RefreshCw, BookOpen, Server } from 'lucide-react'
+import { Search, Bell, Menu, X, User, ChevronDown, LogOut, Settings, Crown, Film, Play, List, Download, BookOpen, Server } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
+import { fetchAniListUserList } from '../../api/anilist'
 
 const navLinks = [
   { path: '/', label: 'Home' },
@@ -18,8 +19,10 @@ export default function Navbar() {
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [importOpen, setImportOpen] = useState(false)
-  const [syncOpen, setSyncOpen] = useState(false)
-  const { user, logout, audioMode, setAudioMode, unreadCount, isAdmin } = useAuth()
+  const [importName, setImportName] = useState('')
+  const [importBusy, setImportBusy] = useState(false)
+  const [importResult, setImportResult] = useState(null)
+  const { user, logout, audioMode, setAudioMode, unreadCount, isAdmin, importWatchlist } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -41,6 +44,38 @@ export default function Navbar() {
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
   }, [profileOpen])
+
+  const openImport = () => {
+    setImportResult(null)
+    setImportOpen(true)
+    setProfileOpen(false)
+  }
+
+  const handleImport = async (e) => {
+    e.preventDefault()
+    if (importBusy) return
+    setImportBusy(true)
+    setImportResult(null)
+    try {
+      const entries = await fetchAniListUserList(importName)
+      if (!entries.length) {
+        setImportResult({ ok: false, message: 'That AniList account has no anime on its list yet.' })
+        return
+      }
+      const { added, duplicates, overflow } = await importWatchlist(entries)
+      const parts = []
+      if (added) parts.push(`Imported ${added} title${added === 1 ? '' : 's'}.`)
+      else parts.push('Everything on that list is already in your watchlist.')
+      if (duplicates) parts.push(`${duplicates} ${duplicates === 1 ? 'was' : 'were'} already there.`)
+      if (overflow) parts.push(`${overflow} didn't fit — lists import 500 at a time, so run it again for the rest.`)
+      setImportResult({ ok: true, message: parts.join(' ') })
+      if (added) setImportName('')
+    } catch (err) {
+      setImportResult({ ok: false, message: err.message || 'Import failed. Try again.' })
+    } finally {
+      setImportBusy(false)
+    }
+  }
 
   const handleSearch = (e) => {
     e.preventDefault()
@@ -191,8 +226,7 @@ export default function Navbar() {
                           { icon: Play, label: 'Continue Watching', to: '/profile' },
                           { icon: List, label: 'Watch List', to: '/profile#watchlist' },
                           { icon: Bell, label: 'Notifications', to: '/notifications' },
-                          { icon: Download, label: 'List Import', action: () => { setImportOpen(true); setProfileOpen(false) } },
-                          { icon: RefreshCw, label: 'AniList Sync', action: () => { setSyncOpen(true); setProfileOpen(false) } },
+                          { icon: Download, label: 'List Import', action: openImport },
                         ].map((item) => (
                           item.to ? (
                             <Link
@@ -321,26 +355,31 @@ export default function Navbar() {
               <h3 className="text-lg font-bold text-white flex items-center gap-2"><Download className="w-5 h-5 text-primary-light" /> List Import</h3>
               <button onClick={() => setImportOpen(false)} className="p-1 rounded-full hover:bg-white/10 text-gray-400 hover:text-white transition-colors"><X className="w-5 h-5" /></button>
             </div>
-            <p className="text-sm text-gray-400 mb-4">Import your watch list from MAL, AniList, or Kitsu.</p>
-            <input type="text" placeholder="Paste your list URL here..." className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary/50 mb-4" />
-            <button className="w-full py-3 bg-primary hover:bg-primary-dark text-white font-semibold rounded-xl transition-colors">Import</button>
-          </div>
-        </div>
-      )}
-
-      {syncOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={() => setSyncOpen(false)}>
-          <div
-            className="w-full max-w-md mx-4 p-6 rounded-2xl border border-white/10"
-            style={{ background: '#1E293B', boxShadow: '0 20px 60px rgba(0,0,0,.5)' }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-bold text-white flex items-center gap-2"><RefreshCw className="w-5 h-5 text-primary-light" /> AniList Sync</h3>
-              <button onClick={() => setSyncOpen(false)} className="p-1 rounded-full hover:bg-white/10 text-gray-400 hover:text-white transition-colors"><X className="w-5 h-5" /></button>
-            </div>
-            <p className="text-sm text-gray-400 mb-4">Connect your AniList account to sync your watch history and scores.</p>
-            <button className="w-full py-3 bg-primary hover:bg-primary-dark text-white font-semibold rounded-xl transition-colors">Connect AniList</button>
+            <p className="text-sm text-gray-400 mb-4">
+              Import your anime list from AniList. Enter your username or paste your profile link — your list needs to be public.
+            </p>
+            <form onSubmit={handleImport}>
+              <input
+                type="text"
+                value={importName}
+                onChange={(e) => setImportName(e.target.value)}
+                disabled={importBusy}
+                placeholder="e.g. yourname or anilist.co/user/yourname"
+                className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary/50 mb-4 disabled:opacity-60"
+              />
+              <button
+                type="submit"
+                disabled={importBusy || !importName.trim()}
+                className="w-full py-3 bg-primary hover:bg-primary-dark text-white font-semibold rounded-xl transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+              >
+                {importBusy ? 'Importing…' : 'Import'}
+              </button>
+            </form>
+            {importResult && (
+              <p className={`mt-3 text-sm ${importResult.ok ? 'text-green-300' : 'text-red-300'}`}>
+                {importResult.message}
+              </p>
+            )}
           </div>
         </div>
       )}
