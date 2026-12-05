@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Play, X } from 'lucide-react'
 import { useState } from 'react'
+import { useAuth } from '../../context/AuthContext'
 
 function formatTimestamp(seconds) {
   if (!seconds || seconds <= 0) return '0:00'
@@ -13,6 +14,10 @@ function formatTimestamp(seconds) {
 
 export default function ContinueWatchingCard({ item, onRemove }) {
   const [hovered, setHovered] = useState(false)
+  // Resume in the audio the viewer prefers now, not the one recorded on the
+  // entry: an old entry would otherwise pin this title to the other language
+  // on every visit and keep recording that choice.
+  const { audioMode } = useAuth()
   const progress = item.duration > 0 ? Math.min((item.currentTime / item.duration) * 100, 100) : 0
 
   return (
@@ -22,7 +27,7 @@ export default function ContinueWatchingCard({ item, onRemove }) {
       onMouseLeave={() => setHovered(false)}
     >
       <Link
-        to={`/watch/${item.animeId}/${item.episode}?total=${item.totalEpisodes || 0}&audio=${item.audioMode || 'sub'}`}
+        to={`/watch/${item.animeId}/${item.episode}?total=${item.totalEpisodes || 0}&audio=${audioMode || item.audioMode || 'sub'}`}
         className="block"
       >
         <div className="aspect-video rounded-xl overflow-hidden relative bg-gray-900">

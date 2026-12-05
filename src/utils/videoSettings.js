@@ -35,34 +35,40 @@ export function saveVideoSetting(key, value) {
   } catch { /* silent */ }
 }
 
-// Guest-side audio preference ('sub' | 'dub'), used to fill the player's audio
-// when a /watch link arrives without an ?audio= param.
+// Audio preference ('sub' | 'dub'), used to fill the player's audio when a
+// /watch link arrives without an ?audio= param. Guests store it once; a
+// signed-in viewer gets a per-account entry (`audioPreference:<uid>`) so two
+// people sharing a device keep their own choice, and so the preference still
+// survives when the profile write is refused by the server.
 const AUDIO_KEY = 'audioPreference'
 
-export function loadAudioPreference() {
+const audioKey = (base, uid) => (uid ? `${base}:${uid}` : base)
+
+export function loadAudioPreference(uid) {
   try {
-    const v = localStorage.getItem(AUDIO_KEY)
+    const v = localStorage.getItem(audioKey(AUDIO_KEY, uid))
     return v === 'dub' || v === 'sub' ? v : null
   } catch { /* silent */ }
   return null
 }
 
-export function saveAudioPreference(value) {
+export function saveAudioPreference(value, uid) {
   if (value !== 'dub' && value !== 'sub') return
-  try { localStorage.setItem(AUDIO_KEY, value) } catch { /* silent */ }
+  try { localStorage.setItem(audioKey(AUDIO_KEY, uid), value) } catch { /* silent */ }
 }
 
-// True once the viewer has picked sub/dub themselves on this device. A manual
-// pick outranks anything inferred from viewing behaviour, so learning stops.
+// True once the viewer has picked sub/dub themselves. A manual pick outranks
+// anything inferred from viewing behaviour, so learning stops. Kept per
+// account for the same reason as the preference itself.
 const AUDIO_MANUAL_KEY = 'audioPreferenceManual'
 
-export function loadAudioPreferenceManual() {
-  try { return localStorage.getItem(AUDIO_MANUAL_KEY) === '1' } catch { /* silent */ }
+export function loadAudioPreferenceManual(uid) {
+  try { return localStorage.getItem(audioKey(AUDIO_MANUAL_KEY, uid)) === '1' } catch { /* silent */ }
   return false
 }
 
-export function saveAudioPreferenceManual() {
-  try { localStorage.setItem(AUDIO_MANUAL_KEY, '1') } catch { /* silent */ }
+export function saveAudioPreferenceManual(uid) {
+  try { localStorage.setItem(audioKey(AUDIO_MANUAL_KEY, uid), '1') } catch { /* silent */ }
 }
 
 /** Flip to the learned preference only on a clear majority over a real sample. */

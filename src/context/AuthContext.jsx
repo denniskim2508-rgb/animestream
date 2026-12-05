@@ -121,15 +121,17 @@ export function AuthProvider({ children }) {
   // (Firestore for signed-in users, localStorage for guests).
   const setAudioMode = useCallback((mode) => {
     const next = mode === 'dub' ? 'dub' : 'sub'
+    const uid = userRef.current?.uid
     setAudioModeState(next)
     audioOverrideRef.current = true
-    saveAudioPreference(next)
+    // Stored on this device first so the choice is remembered even if the
+    // profile write below is rejected or the connection drops.
+    saveAudioPreference(next, uid)
     // Remember that this was a deliberate choice so behaviour-based learning
     // never silently overrides it on a later session.
-    saveAudioPreferenceManual()
-    const u = userRef.current
-    if (u) {
-      updateDoc(doc(db, 'users', u.uid), { preferredAudio: next }).catch(() => {})
+    saveAudioPreferenceManual(uid)
+    if (uid) {
+      updateDoc(doc(db, 'users', uid), { preferredAudio: next }).catch(() => {})
     }
   }, [])
 
@@ -165,8 +167,17 @@ export function AuthProvider({ children }) {
         const profile = await getProfile(fbUser.uid)
         if (profile) {
           setUser({ uid: fbUser.uid, ...profile })
-          if (!audioOverrideRef.current && profile.preferredAudio) {
-            setAudioModeState(profile.preferredAudio === 'dub' ? 'dub' : 'sub')
+          if (!audioOverrideRef.current) {
+            // A choice made on this device wins over the profile: it is what
+            // the viewer last picked here, and it still applies when the
+            // profile write never landed. A different account on the same
+            // device has its own entry, so it does not inherit this one.
+            const localAudio = loadAudioPreference(fbUser.uid)
+            const pref = localAudio || profile.preferredAudio
+            if (pref) setAudioModeState(pref === 'dub' ? 'dub' : 'sub')
+            if (localAudio && localAudio !== profile.preferredAudio) {
+              updateDoc(doc(db, 'users', fbUser.uid), { preferredAudio: localAudio }).catch(() => {})
+            }
           }
           if (profile.accent) {
             setAccentState(profile.accent)
@@ -385,10 +396,10 @@ export function AuthProvider({ children }) {
     const nextDub = (u.dubWatchCount || 0) + (counts && audio === 'dub' ? 1 : 0)
     // Learn the viewer's audio habit: a clear dub majority means they watch
     // dubs, a clear sub majority means subs. Manual picks always win.
-    const learned = loadAudioPreferenceManual() ? null : derivePreferredAudio(nextSub, nextDub)
+    const learned = loadAudioPreferenceManual(u.uid) ? null : derivePreferredAudio(nextSub, nextDub)
     const learnedChanged = learned && learned !== u.preferredAudio
     if (learnedChanged) {
-      saveAudioPreference(learned)
+      saveAudioPreference(learned, u.uid)
       setAudioModeState(learned)
     }
     setUser((prev) => ({

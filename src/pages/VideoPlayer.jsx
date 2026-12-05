@@ -43,10 +43,12 @@ export default function VideoPlayer() {
   const [hasDub, setHasDub] = useState(false)
   const { user, loading: authLoading, addContinueWatching, updateContinueWatchingProgress, addWatchMinutes, setAudioMode, audioMode: preferredAudioMode } = useAuth()
 
-  // Explicit ?audio= wins, then the stored/learned profile preference, then the
-  // guest-side preference. This keeps a dub watcher on dubs when they land on
-  // /watch without a param (Continue Watching, notifications, shared links).
-  const audioMode = searchParams.get('audio') || user?.preferredAudio || loadAudioPreference() || preferredAudioMode || 'sub'
+  // Explicit ?audio= wins, then the preference stored on this device (per
+  // account when signed in), then the saved profile preference. This keeps a
+  // dub watcher on dubs when they land on /watch without a param, and when the
+  // profile still says sub because the write never landed.
+  const storedAudio = user ? loadAudioPreference(user.uid) : loadAudioPreference()
+  const audioMode = searchParams.get('audio') || storedAudio || user?.preferredAudio || preferredAudioMode || 'sub'
 
   const [showNextEpisode, setShowNextEpisode] = useState(false)
   const [nextEpLoading, setNextEpLoading] = useState(false)
