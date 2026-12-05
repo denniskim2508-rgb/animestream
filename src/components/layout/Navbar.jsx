@@ -120,7 +120,7 @@ export default function Navbar() {
               }`}
             >
               <SearchAutocomplete
-                kind="anime"
+                kind="all"
                 visible={searchOpen}
                 autoFocus={searchOpen}
                 onSubmit={() => setSearchOpen(false)}

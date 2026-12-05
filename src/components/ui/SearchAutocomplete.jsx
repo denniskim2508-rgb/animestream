@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { Fragment, useEffect, useId, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Search, Loader2 } from 'lucide-react'
 import { searchAnime } from '../../api/anilist'
@@ -8,13 +8,19 @@ import { searchManga } from '../../api/manga'
 // listed with their cover so one can be picked directly instead of always
 // landing on a results page. Arrow keys move through the list, Enter opens the
 // highlighted title, Escape closes it.
+//
+// kind="all" (used by the navbar, which appears on every page) asks anime and
+// manga at the same time and shows them under "Anime" / "Manga" headings, so a
+// manga title is reachable from anywhere on the site.
 
-const KINDS = {
+// Each content type knows how to search itself, where a pick leads, and what
+// secondary line to print under the title.
+const SOURCES = {
   anime: {
-    label: 'anime',
-    placeholder: 'Search anime...',
+    label: 'Anime',
     searchPath: '/search',
-    search: (q) => searchAnime(q, 1, 8).then((res) => res.results || []),
+    search: (q) =>
+      searchAnime(q, 1, 8).then((res) => res.results || []),
     linkFor: (item) => `/anime/${item.id}`,
     meta: (item) => [
       item.releaseYear,
@@ -22,17 +28,48 @@ const KINDS = {
       item.episodes ? `${item.episodes} ep` : null,
       item.rating ? `${item.rating.toFixed(1)}★` : null,
     ],
+  },
+  manga: {
+    label: 'Manga',
+    searchPath: '/manga/search',
+    search: (q) =>
+      searchManga(q, 8).then((res) => res.data || []),
+    linkFor: (item) => `/manga/${encodeURIComponent(item.id)}`,
+    meta: (item) => [item.year, item.status, item.author && item.author !== 'Unknown' ? item.author : null],
+  },
+}
+
+const KINDS = {
+  anime: {
+    label: 'anime',
+    placeholder: 'Search anime...',
+    sources: ['anime'],
     empty: 'No anime found',
   },
   manga: {
     label: 'manga',
     placeholder: 'Search manga...',
-    searchPath: '/manga/search',
-    search: (q) => searchManga(q, 8).then((res) => res.data || []),
-    linkFor: (item) => `/manga/${encodeURIComponent(item.id)}`,
-    meta: (item) => [item.year, item.status, item.author && item.author !== 'Unknown' ? item.author : null],
+    sources: ['manga'],
     empty: 'No manga found',
   },
+  all: {
+    label: 'anime or manga',
+    placeholder: 'Search anime or manga...',
+    sources: ['anime', 'manga'],
+    empty: 'No anime or manga found',
+  },
+}
+
+// Runs every source in parallel and tags each row with the type that found it.
+// One blocked/failed source must not hide the other's results.
+async function searchAll(sources, query) {
+  const settled = await Promise.allSettled(sources.map((key) => SOURCES[key].search(query)))
+  const rows = []
+  settled.forEach((result, i) => {
+    if (result.status !== 'fulfilled') return
+    for (const item of result.value) rows.push({ ...item, _kind: sources[i] })
+  })
+  return rows
 }
 
 const VARIANTS = {
@@ -65,8 +102,9 @@ export default function SearchAutocomplete({
   onSubmit,
   onSelect,
 }) {
-  const cfg = KINDS[kind]
+  const cfg = KINDS[kind] || KINDS.anime
   const style = VARIANTS[variant] || VARIANTS.compact
+  const grouped = cfg.sources.length > 1
   const navigate = useNavigate()
   // Two search bars can be mounted at once (navbar + a page), so the listbox
   // needs its own id rather than a shared constant.
@@ -108,8 +146,7 @@ export default function SearchAutocomplete({
     const id = ++seqRef.current
     setLoading(true)
     const timer = setTimeout(() => {
-      cfg
-        .search(trimmed)
+      searchAll(cfg.sources, trimmed)
         .then((items) => {
           if (seqRef.current !== id) return
           setResults(items)
@@ -146,22 +183,36 @@ export default function SearchAutocomplete({
   }
 
   const pick = (item) => {
+    const source = SOURCES[item._kind] || SOURCES[cfg.sources[0]]
     setQuery('')
     setResults([])
     closeList()
     onSelect?.(item)
-    navigate(cfg.linkFor(item))
+    navigate(source.linkFor(item))
+  }
+
+  // Typing a query and pressing Enter without highlighting a row lands on the
+  // anime results page — unless the only matches were manga, in which case the
+  // manga results page is the one that can actually show them.
+  const defaultSearchPath = () => {
+    if (!grouped) return SOURCES[cfg.sources[0]].searchPath
+    const hasAnime = results.some((item) => item._kind === 'anime')
+    if (!hasAnime && results.some((item) => item._kind === 'manga')) return SOURCES.manga.searchPath
+    return SOURCES.anime.searchPath
+  }
+
+  const goToResults = (path, q) => {
+    setQuery('')
+    setResults([])
+    closeList()
+    onSubmit?.(q)
+    navigate(`${path}?q=${encodeURIComponent(q)}`)
   }
 
   const submit = (e) => {
     e?.preventDefault()
     if (!trimmed) return
-    const q = trimmed
-    setQuery('')
-    setResults([])
-    closeList()
-    onSubmit?.(q)
-    navigate(`${cfg.searchPath}?q=${encodeURIComponent(q)}`)
+    goToResults(defaultSearchPath(), trimmed)
   }
 
   const onKeyDown = (e) => {
@@ -232,46 +283,79 @@ export default function SearchAutocomplete({
           ) : (
             <ul className="max-h-[min(24rem,60vh)] overflow-y-auto">
               {results.map((item, i) => {
-                const meta = cfg.meta(item).filter(Boolean).join(' • ')
-                const coverOk = item.coverImage && !failedCovers.has(item.id)
+                const source = SOURCES[item._kind] || SOURCES.anime
+                const coverKey = `${item._kind}-${item.id}`
+                const meta = source.meta(item).filter(Boolean).join(' • ')
+                const coverOk = item.coverImage && !failedCovers.has(coverKey)
+                const heading = grouped && (i === 0 || results[i - 1]._kind !== item._kind)
                 return (
-                  <li key={item.id} role="option" aria-selected={i === active}>
-                    <button
-                      type="button"
-                      onClick={() => pick(item)}
-                      onMouseEnter={() => setActive(i)}
-                      className={`w-full flex items-center gap-3 px-3 py-2 text-left transition-colors ${
-                        i === active ? 'bg-primary/20' : 'hover:bg-white/[0.06]'
-                      }`}
-                    >
-                      <span className="w-9 h-12 shrink-0 rounded overflow-hidden bg-gradient-to-br from-primary/30 to-accent/30 flex items-center justify-center">
-                        {coverOk && (
-                          <img
-                            src={item.coverImage}
-                            alt=""
-                            className="w-full h-full object-cover"
-                            onError={() => setFailedCovers((prev) => new Set(prev).add(item.id))}
-                          />
+                  <Fragment key={coverKey}>
+                    {heading && (
+                      <li
+                        role="presentation"
+                        className="px-3 pt-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-gray-400"
+                      >
+                        {source.label}
+                      </li>
+                    )}
+                    <li role="option" aria-selected={i === active}>
+                      <button
+                        type="button"
+                        onClick={() => pick(item)}
+                        onMouseEnter={() => setActive(i)}
+                        className={`w-full flex items-center gap-3 px-3 py-2 text-left transition-colors ${
+                          i === active ? 'bg-primary/20' : 'hover:bg-white/[0.06]'
+                        }`}
+                      >
+                        <span className="w-9 h-12 shrink-0 rounded overflow-hidden bg-gradient-to-br from-primary/30 to-accent/30 flex items-center justify-center">
+                          {coverOk && (
+                            <img
+                              src={item.coverImage}
+                              alt=""
+                              className="w-full h-full object-cover"
+                              onError={() => setFailedCovers((prev) => new Set(prev).add(coverKey))}
+                            />
+                          )}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-sm font-medium text-white truncate">{item.title}</span>
+                          {meta && <span className="block text-[11px] text-gray-400 truncate">{meta}</span>}
+                        </span>
+                        {grouped && (
+                          <span className="shrink-0 text-[10px] font-semibold uppercase text-gray-500">
+                            {source.label}
+                          </span>
                         )}
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-medium text-white truncate">{item.title}</span>
-                        {meta && <span className="block text-[11px] text-gray-400 truncate">{meta}</span>}
-                      </span>
-                    </button>
-                  </li>
+                      </button>
+                    </li>
+                  </Fragment>
                 )
               })}
             </ul>
           )}
 
-          <button
-            type="button"
-            onClick={submit}
-            className="w-full px-3 py-2.5 text-left text-xs font-medium text-primary-light hover:bg-white/[0.06] border-t border-white/[0.06] transition-colors"
-          >
-            See all results for &ldquo;{trimmed}&rdquo;
-          </button>
+          {grouped ? (
+            <div className="border-t border-white/[0.06]">
+              {cfg.sources.map((key) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => goToResults(SOURCES[key].searchPath, trimmed)}
+                  className="w-full px-3 py-2.5 text-left text-xs font-medium text-primary-light hover:bg-white/[0.06] border-b border-white/[0.06] last:border-b-0 transition-colors"
+                >
+                  See all {SOURCES[key].label.toLowerCase()} results for &ldquo;{trimmed}&rdquo;
+                </button>
+              ))}
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={submit}
+              className="w-full px-3 py-2.5 text-left text-xs font-medium text-primary-light hover:bg-white/[0.06] border-t border-white/[0.06] transition-colors"
+            >
+              See all results for &ldquo;{trimmed}&rdquo;
+            </button>
+          )}
         </div>
       )}
     </div>
