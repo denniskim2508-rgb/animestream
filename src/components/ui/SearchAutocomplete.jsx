@@ -78,14 +78,19 @@ const VARIANTS = {
       'w-full pl-9 pr-9 py-2 bg-white/10 border border-white/10 rounded-full text-sm text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50',
     icon: 'absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400',
     spinner: 'absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4',
-    dropdown: 'right-0 w-[min(24rem,calc(100vw-2rem))]',
+    // On phones the input is squeezed into a corner of the navbar, so a panel
+    // anchored to it would run off the screen. Below `sm` the list is pinned to
+    // the viewport instead (the navbar is fixed at the top, so its box and the
+    // viewport agree on where 3 and 72px are), which keeps every row visible.
+    dropdown:
+      'fixed left-3 right-3 top-[4.5rem] sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[min(24rem,calc(100vw-2rem))]',
   },
   large: {
     input:
       'w-full pl-12 pr-12 py-3.5 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 transition-all text-sm',
     icon: 'absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400',
     spinner: 'absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5',
-    dropdown: 'left-0 right-0',
+    dropdown: 'absolute left-0 right-0 top-full mt-2',
   },
 }
 
@@ -270,7 +275,7 @@ export default function SearchAutocomplete({
         <div
           id={listId}
           role="listbox"
-          className={`absolute top-full mt-2 z-[60] ${style.dropdown} rounded-xl border border-white/10 shadow-2xl shadow-black/50 overflow-hidden`}
+          className={`z-[60] ${style.dropdown} rounded-xl border border-white/10 shadow-2xl shadow-black/50 overflow-hidden`}
           style={{ background: '#1E293B' }}
           onMouseDown={(e) => e.preventDefault()}
         >
@@ -281,7 +286,7 @@ export default function SearchAutocomplete({
               {cfg.empty} for &ldquo;{trimmed}&rdquo;
             </div>
           ) : (
-            <ul className="max-h-[min(24rem,60vh)] overflow-y-auto">
+            <ul className="max-h-[min(24rem,calc(100dvh-13rem))] sm:max-h-[min(24rem,60vh)] overflow-y-auto overscroll-contain">
               {results.map((item, i) => {
                 const source = SOURCES[item._kind] || SOURCES.anime
                 const coverKey = `${item._kind}-${item.id}`

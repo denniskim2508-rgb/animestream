@@ -113,10 +113,10 @@ export default function Navbar() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className={`flex items-center gap-2 min-w-0 ${searchOpen ? 'flex-1 sm:flex-none' : ''}`}>
             <div
               className={`transition-all duration-300 ${
-                searchOpen ? 'w-64 sm:w-80 overflow-visible' : 'w-0 overflow-hidden'
+                searchOpen ? 'flex-1 min-w-0 overflow-visible sm:flex-none sm:w-80' : 'w-0 overflow-hidden'
               }`}
             >
               <SearchAutocomplete
@@ -148,7 +148,7 @@ export default function Navbar() {
             {user && (
               <Link
                 to="/notifications"
-                className="relative p-2 rounded-full text-gray-300 hover:text-white hover:bg-white/10 transition-colors"
+                className={`relative p-2 rounded-full text-gray-300 hover:text-white hover:bg-white/10 transition-colors ${searchOpen ? 'hidden sm:block' : ''}`}
               >
                 <Bell className="w-5 h-5" />
                 {unreadCount > 0 && (
@@ -160,7 +160,7 @@ export default function Navbar() {
             )}
 
             {user ? (
-              <div className="relative">
+              <div className={`relative ${searchOpen ? 'hidden sm:block' : ''}`}>
                 <button
                   onClick={() => setProfileOpen(!profileOpen)}
                   className="flex items-center gap-2 p-1 rounded-full hover:bg-white/10 transition-colors"
@@ -265,7 +265,7 @@ export default function Navbar() {
                 )}
               </div>
             ) : (
-              <div className="flex items-center gap-2">
+              <div className={`items-center gap-2 ${searchOpen ? 'hidden sm:flex' : 'flex'}`}>
                 <Link
                   to="/login"
                   className="px-4 py-2 text-sm font-medium text-gray-300 hover:text-white transition-colors"
@@ -283,7 +283,7 @@ export default function Navbar() {
 
             <button
               onClick={() => setMobileOpen(!mobileOpen)}
-              className="p-2 rounded-full text-gray-300 hover:text-white hover:bg-white/10 transition-colors md:hidden"
+              className={`p-2 rounded-full text-gray-300 hover:text-white hover:bg-white/10 transition-colors md:hidden ${searchOpen ? 'hidden' : ''}`}
             >
               {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
