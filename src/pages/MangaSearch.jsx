@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useSearchParams, Link } from 'react-router-dom'
+import { useSearchParams, useNavigate, Link } from 'react-router-dom'
 import { Search, Loader2, BookOpen, Eye } from 'lucide-react'
 import { searchManga, getTrendingManga, getLatestManga } from '../api/manga'
 import ErrorState from '../components/ui/ErrorState'
@@ -30,6 +30,7 @@ function MangaCard({ manga }) {
 
 export default function MangaSearch() {
   const [searchParams] = useSearchParams()
+  const navigate = useNavigate()
   const query = searchParams.get('q') || ''
   const sort = searchParams.get('sort') || ''
   const [input, setInput] = useState(query)
@@ -66,11 +67,13 @@ export default function MangaSearch() {
 
   const handleSearch = (e) => {
     e.preventDefault()
-    if (input.trim()) window.location.href = `/manga/search?q=${encodeURIComponent(input.trim())}`
+    if (input.trim()) navigate(`/manga/search?q=${encodeURIComponent(input.trim())}`)
   }
 
+  // pt-24 clears the fixed navbar (h-16), which otherwise sat on top of this
+  // page's own search field.
   return (
-    <div className="min-h-screen bg-gray-950 px-4 sm:px-6 lg:px-8 py-6">
+    <div className="min-h-screen bg-gray-950 px-4 sm:px-6 lg:px-8 pt-24 pb-16">
       <div className="max-w-7xl mx-auto">
         <form onSubmit={handleSearch} className="mb-6">
           <div className="relative max-w-xl">

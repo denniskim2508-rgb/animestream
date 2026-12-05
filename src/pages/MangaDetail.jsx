@@ -6,6 +6,7 @@ import { SkeletonPage } from '../components/ui/Skeleton'
 import ErrorState from '../components/ui/ErrorState'
 import { findAnimeForManga } from '../api/crosslink'
 import { useAuth } from '../context/AuthContext'
+import { loadMangaProgress } from '../utils/mangaProgress'
 
 export default function MangaDetail() {
   const { id } = useParams()
@@ -22,6 +23,7 @@ export default function MangaDetail() {
   const [animeLoading, setAnimeLoading] = useState(false)
   const [adaptation, setAdaptation] = useState(null)
   const [continueChapterId, setContinueChapterId] = useState(null)
+  const [readingProgress, setReadingProgress] = useState(null)
   const [adaptationLoading, setAdaptationLoading] = useState(false)
   const { user } = useAuth()
   const perPage = 50
@@ -144,6 +146,12 @@ export default function MangaDetail() {
       .finally(() => { if (!cancelled) setAdaptationLoading(false) })
     return () => { cancelled = true }
   }, [manga?.title, id, linkedAnime, animeLoading, user, findChapterByNumber])
+
+  // Where the reader stopped in this series. Read after mount (and whenever the
+  // signed-in account changes) because the stored entry is per account.
+  useEffect(() => {
+    setReadingProgress(loadMangaProgress(id, user?.uid))
+  }, [id, user?.uid, chapters.length])
 
   const loadMore = () => setChPage((p) => p + 1)
 
@@ -271,6 +279,38 @@ export default function MangaDetail() {
                 </div>
                 <span className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-xl transition-all active:scale-95 shadow-lg shadow-primary/25 shrink-0">
                   Continue from Chapter {adaptation.nextChapter}
+                  <ChevronRight className="w-4 h-4" />
+                </span>
+              </div>
+            </Link>
+          </section>
+        )}
+
+        {readingProgress && (
+          <section className="mt-8 animate-[fadeSlideUp_300ms_ease-out]">
+            <Link
+              to={`/manga/${id}/read/${encodeURIComponent(readingProgress.chapterId)}`}
+              className="block group"
+            >
+              <div className="bg-[#161B2E] rounded-2xl border border-primary/30 shadow-xl shadow-black/30 p-5 md:p-6 hover:border-primary/60 transition-all duration-300 flex flex-col md:flex-row md:items-center gap-4">
+                <div className="w-12 h-12 rounded-xl bg-primary/20 flex items-center justify-center shrink-0">
+                  <BookOpen className="w-6 h-6 text-primary-light" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-[11px] uppercase tracking-wider text-primary-light font-semibold mb-1">Continue Reading</p>
+                  <p className="text-sm md:text-base text-white font-semibold truncate">
+                    {readingProgress.chapterNum
+                      ? `You're on Chapter ${readingProgress.chapterNum}`
+                      : 'Pick up where you left off'}
+                  </p>
+                  <p className="text-sm text-gray-400 mt-0.5">
+                    {readingProgress.pageCount > 0
+                      ? `Stopped on page ${(readingProgress.page || 0) + 1} of ${readingProgress.pageCount}.`
+                      : 'Jump straight back into the story.'}
+                  </p>
+                </div>
+                <span className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-xl transition-all active:scale-95 shadow-lg shadow-primary/25 shrink-0">
+                  Resume Reading
                   <ChevronRight className="w-4 h-4" />
                 </span>
               </div>

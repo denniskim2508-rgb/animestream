@@ -15,6 +15,7 @@ import {
   loadLastPage,
   saveLastPage,
 } from '../utils/readerSettings'
+import { saveMangaProgress } from '../utils/mangaProgress'
 
 const THEME_BG = {
   dark: '#0a0a0a',
@@ -79,6 +80,7 @@ export default function MangaReader() {
   const [currentPage, setCurrentPage] = useState(0)
   const [loadedImages, setLoadedImages] = useState(new Set())
   const [mangaTitle, setMangaTitle] = useState('')
+  const [mangaCover, setMangaCover] = useState('')
   const [chapterNum, setChapterNum] = useState(null)
   const [allChapters, setAllChapters] = useState([])
   const [showUI, setShowUI] = useState(true)
@@ -146,7 +148,10 @@ export default function MangaReader() {
       if (cancelled) return
       setPagesSd(pageData.pagesSd || [])
       setPagesFull(pageData.pages || [])
-      if (manga) setMangaTitle(manga.title)
+      if (manga) {
+        setMangaTitle(manga.title)
+        setMangaCover(manga.coverImage || '')
+      }
       if (rememberLastPageRef.current) {
         const stored = loadLastPage(chapterId)
         if (stored != null) {
@@ -385,6 +390,23 @@ export default function MangaReader() {
     if (!settings.rememberLastPage || !hydratedRef.current) return
     saveLastPage(chapterId, currentPage)
   }, [settings.rememberLastPage, chapterId, currentPage])
+
+  // Manga-level history: which chapter and page this title was left at, so the
+  // details page and the manga home can offer "Continue Reading" instead of
+  // starting over. Kept separately from the per-chapter last page because this
+  // one is the entry point back into the series.
+  useEffect(() => {
+    if (!mangaTitle || !pages.length) return
+    saveMangaProgress({
+      mangaId: id,
+      chapterId,
+      chapterNum,
+      page: safePage,
+      pageCount: pages.length,
+      title: mangaTitle,
+      coverImage: mangaCover,
+    }, user?.uid)
+  }, [id, chapterId, chapterNum, safePage, pages.length, mangaTitle, mangaCover, user?.uid])
 
   const handleImageLoad = useCallback((idx) => {
     setLoadedImages((prev) => new Set(prev).add(idx))

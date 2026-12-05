@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
-import { TrendingUp, Clock, Shuffle, BookOpen, Eye } from 'lucide-react'
+import { TrendingUp, Clock, Shuffle, BookOpen, Eye, History } from 'lucide-react'
 import { getTrendingManga, getLatestManga, getRandomManga } from '../api/manga'
 import { SkeletonCarousel } from '../components/ui/Skeleton'
 import ErrorState from '../components/ui/ErrorState'
 import SearchAutocomplete from '../components/ui/SearchAutocomplete'
+import { useAuth } from '../context/AuthContext'
+import { loadRecentMangaProgress } from '../utils/mangaProgress'
 
 function MangaCard({ manga }) {
   return (
@@ -53,7 +55,9 @@ function MangaCard({ manga }) {
 
 export default function MangaHome() {
   const [randomManga, setRandomManga] = useState(null)
+  const [continueReading, setContinueReading] = useState([])
   const queryClient = useQueryClient()
+  const { user } = useAuth()
 
   const { data: trending, isLoading: trendingLoading, isError: trendingError, refetch: refetchTrending } = useQuery({
     queryKey: ['mangaTrending'],
@@ -70,6 +74,10 @@ export default function MangaHome() {
   useEffect(() => {
     getRandomManga().then(setRandomManga).catch(() => {})
   }, [])
+
+  useEffect(() => {
+    setContinueReading(loadRecentMangaProgress(user?.uid))
+  }, [user?.uid])
 
   return (
     <div className="min-h-screen bg-gray-950">
@@ -114,6 +122,54 @@ export default function MangaHome() {
       <div className="px-4 sm:px-6 lg:px-8 -mt-6 relative z-30 mb-6 max-w-2xl">
         <SearchAutocomplete kind="manga" variant="large" />
       </div>
+
+      {continueReading.length > 0 && (
+        <section className="mb-8 px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-bold text-white flex items-center gap-2">
+              <History className="w-5 h-5 text-primary-light" /> Continue Reading
+            </h2>
+          </div>
+          <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-2">
+            {continueReading.map((entry) => (
+              <Link
+                key={entry.mangaId}
+                to={`/manga/${entry.mangaId}/read/${encodeURIComponent(entry.chapterId)}`}
+                className="w-[160px] sm:w-[200px] shrink-0 group"
+              >
+                <div className="aspect-[3/4] rounded-xl overflow-hidden relative bg-gray-900">
+                  {entry.coverImage ? (
+                    <img
+                      src={entry.coverImage}
+                      alt={entry.title || 'Manga cover'}
+                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      onError={(e) => { e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent((entry.title || '?').slice(0, 2))}&background=7c3aed&color=fff&size=200` }}
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center bg-gray-800">
+                      <BookOpen className="w-8 h-8 text-gray-600" />
+                    </div>
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent" />
+                  <span className="absolute bottom-2 left-2 px-1.5 py-0.5 rounded bg-black/70 text-[10px] font-semibold text-white backdrop-blur-sm">
+                    {entry.chapterNum ? `Ch. ${entry.chapterNum}` : 'Resume'}
+                  </span>
+                </div>
+                <div className="mt-2 px-1">
+                  <h3 className="text-sm font-semibold text-white truncate group-hover:text-primary-light transition-colors">
+                    {entry.title || 'Manga'}
+                  </h3>
+                  <p className="text-[11px] text-gray-500 mt-0.5 truncate">
+                    {entry.pageCount > 0
+                      ? `Page ${(entry.page || 0) + 1} of ${entry.pageCount}`
+                      : 'Continue reading'}
+                  </p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {trendingLoading || latestLoading ? (
         <div className="px-4 sm:px-6 lg:px-8">
