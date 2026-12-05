@@ -249,7 +249,6 @@ export default function SearchAutocomplete({
                           <img
                             src={item.coverImage}
                             alt=""
-                            loading="lazy"
                             className="w-full h-full object-cover"
                             onError={() => setFailedCovers((prev) => new Set(prev).add(item.id))}
                           />
