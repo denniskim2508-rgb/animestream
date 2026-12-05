@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { Search, Bell, Menu, X, User, ChevronDown, LogOut, Settings, Crown, Film, Play, List, Download, BookOpen, Server } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { fetchAniListUserList } from '../../api/anilist'
+import SearchAutocomplete from '../ui/SearchAutocomplete'
 
 const navLinks = [
   { path: '/', label: 'Home' },
@@ -17,7 +18,6 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
-  const [searchQuery, setSearchQuery] = useState('')
   const [importOpen, setImportOpen] = useState(false)
   const [importName, setImportName] = useState('')
   const [importBusy, setImportBusy] = useState(false)
@@ -77,15 +77,6 @@ export default function Navbar() {
     }
   }
 
-  const handleSearch = (e) => {
-    e.preventDefault()
-    if (searchQuery.trim()) {
-      navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`)
-      setSearchQuery('')
-      setSearchOpen(false)
-    }
-  }
-
   return (
     <nav
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
@@ -123,24 +114,18 @@ export default function Navbar() {
           </div>
 
           <div className="flex items-center gap-2">
-            <form
-              onSubmit={handleSearch}
-              className={`transition-all duration-300 overflow-hidden ${
-                searchOpen ? 'w-64 sm:w-80' : 'w-0'
+            <div
+              className={`transition-all duration-300 ${
+                searchOpen ? 'w-64 sm:w-80 overflow-visible' : 'w-0 overflow-hidden'
               }`}
             >
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search anime..."
-                  autoFocus={searchOpen}
-                  className="w-full pl-9 pr-4 py-2 bg-white/10 border border-white/10 rounded-full text-sm text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50"
-                />
-              </div>
-            </form>
+              <SearchAutocomplete
+                kind="anime"
+                visible={searchOpen}
+                autoFocus={searchOpen}
+                onSubmit={() => setSearchOpen(false)}
+              />
+            </div>
 
             <button
               onClick={() => setSearchOpen(!searchOpen)}

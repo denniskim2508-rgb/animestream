@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Link, useNavigate } from 'react-router-dom'
-import { Search, TrendingUp, Clock, Shuffle, BookOpen, Star, Eye, Loader2 } from 'lucide-react'
-import { getTrendingManga, getLatestManga, getRandomManga, searchManga } from '../api/manga'
+import { Link } from 'react-router-dom'
+import { TrendingUp, Clock, Shuffle, BookOpen, Eye } from 'lucide-react'
+import { getTrendingManga, getLatestManga, getRandomManga } from '../api/manga'
 import { SkeletonCarousel } from '../components/ui/Skeleton'
 import ErrorState from '../components/ui/ErrorState'
+import SearchAutocomplete from '../components/ui/SearchAutocomplete'
 
 function MangaCard({ manga }) {
   return (
@@ -51,8 +52,6 @@ function MangaCard({ manga }) {
 }
 
 export default function MangaHome() {
-  const navigate = useNavigate()
-  const [searchQuery, setSearchQuery] = useState('')
   const [randomManga, setRandomManga] = useState(null)
   const queryClient = useQueryClient()
 
@@ -71,13 +70,6 @@ export default function MangaHome() {
   useEffect(() => {
     getRandomManga().then(setRandomManga).catch(() => {})
   }, [])
-
-  const handleSearch = (e) => {
-    e.preventDefault()
-    if (searchQuery.trim()) {
-      navigate(`/manga/search?q=${encodeURIComponent(searchQuery.trim())}`)
-    }
-  }
 
   return (
     <div className="min-h-screen bg-gray-950">
@@ -119,19 +111,8 @@ export default function MangaHome() {
         </div>
       )}
 
-      <div className="px-4 sm:px-6 lg:px-8 -mt-6 relative z-30 mb-6">
-        <form onSubmit={handleSearch} className="max-w-2xl">
-          <div className="relative">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search manga..."
-              className="w-full pl-12 pr-4 py-3.5 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 transition-all text-sm"
-            />
-          </div>
-        </form>
+      <div className="px-4 sm:px-6 lg:px-8 -mt-6 relative z-30 mb-6 max-w-2xl">
+        <SearchAutocomplete kind="manga" variant="large" />
       </div>
 
       {trendingLoading || latestLoading ? (
