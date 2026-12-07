@@ -11,13 +11,13 @@ export default function About() {
           </h1>
           <div className="w-[70px] h-1 bg-primary rounded-full mt-5 mb-5" />
           <h2 className="text-2xl font-medium text-primary mb-5">
-            Your Ultimate Anime Destination
+            A Better Place to Watch Anime
           </h2>
           <p className="text-gray-400 leading-relaxed mb-4 max-w-[520px] text-[15.5px]">
-            Anyone who's tried to watch anime online for free knows the drill: sketchy pop-up ads, a UI stuck in 2010, or a "sign up now" wall the second you hit play. We got tired of that, so we built something better.
+            If you've ever tried to watch anime online for free, you already know how it usually goes. Three pop-ups before the player loads, a layout that hasn't changed since 2010, and a sign-up wall right when you finally find the episode you wanted. We got sick of it and built our own.
           </p>
           <p className="text-gray-400 leading-relaxed mb-6 max-w-[520px] text-[15.5px]">
-            From timeless classics to the latest episodes, we've got it all in one clean, fast, ad-light place — built by fans who actually watch this stuff.
+            Old favorites, this season's shows, the stuff you keep meaning to start. It's all here, on a site that loads fast and gets out of your way.
           </p>
           <Link
             to="/home"
@@ -44,10 +44,10 @@ export default function About() {
           What We're About
         </h3>
         <p className="text-gray-400 leading-[1.7] mb-4 text-[15.5px]">
-          At our core, we're a hub for anime fans — a spot to catch up on new releases, revisit old favorites, and find recommendations without wading through clutter. Whether you're into subbed originals or you'd rather watch dubbed, the goal is the same: make it easy to find what you want and get straight to enjoying it.
+          We're a place for people who watch anime. Catch up on new episodes, go back to the shows you love, and find something new without digging through pages of noise. Prefer subs? Dubs? Use whichever. Pick a show and press play.
         </p>
         <p className="text-gray-400 leading-[1.7] mb-6 text-[15.5px]">
-          No paywalls, no forced accounts just to browse, no fifteen redirects before you reach a working link. Just a clean layout built around the content.
+          No paywall. No account needed just to look around. No chain of redirects before a link actually works.
         </p>
 
         <div className="h-px bg-white/10 my-12" />
@@ -56,16 +56,16 @@ export default function About() {
           Why Trust Us
         </h3>
         <p className="text-gray-400 leading-[1.7] mb-4 text-[15.5px]">
-          Fair question — there are a lot of shady corners of the internet built around "free" anime. Here's the short version of how we're different:
+          That's a fair question. Plenty of sites say "free anime" and mean something else. Here's where we land:
         </p>
         <ul className="space-y-2 mb-6">
           {[
-            'No hidden costs — nothing here is gated behind a surprise subscription',
-            'No spammy pop-ups hijacking your browser — clean pages, not ad minefields',
-            'Built by fans, for fans — this isn\'t a content farm, it\'s run by people who actually watch this stuff',
+            'You won\'t hit a paywall halfway through a season',
+            'No pop-ups taking over the tab you\'re on',
+            'Run by people who watch this stuff, not a content farm',
           ].map((point) => (
             <li key={point} className="text-gray-400 text-[15.5px] leading-relaxed flex gap-2">
-              <span className="text-primary mt-1 shrink-0">&mdash;</span>
+              <span className="text-primary mt-1 shrink-0">&bull;</span>
               {point}
             </li>
           ))}
@@ -78,13 +78,13 @@ export default function About() {
         </h3>
         <ul className="space-y-2 mb-6">
           {[
-            'Recommendations sorted by genre, mood, or vibe',
-            'News on upcoming releases and seasonal lineups',
-            'Reviews and breakdowns of new and classic series',
-            'Occasional deep-dives into the shows and moments that hit hardest',
+            'Recommendations by genre, or by whatever you feel like tonight',
+            'Word on upcoming releases and the seasonal lineup',
+            'Reviews and breakdowns, new shows and old classics',
+            'The occasional long write-up about a scene that stuck with us',
           ].map((text) => (
             <li key={text} className="text-gray-400 text-[15.5px] leading-relaxed flex gap-2">
-              <span className="text-primary mt-1 shrink-0">&mdash;</span>
+              <span className="text-primary mt-1 shrink-0">&bull;</span>
               {text}
             </li>
           ))}
@@ -96,11 +96,11 @@ export default function About() {
           A Quick Note
         </h3>
         <p className="text-gray-400 leading-[1.7] text-[15.5px]">
-          This is a passion project first. It'll keep evolving as it grows, and feedback is always welcome — if something's broken, confusing, or missing, say so. Thanks for stopping by. Grab some tea, pick a series, and enjoy.
+          This started as a side project and it still is one. It keeps changing as more people use it, so if something's broken, confusing, or a show you want isn't here, tell us. Thanks for stopping by. Go make some tea, pick a series, and enjoy.
         </p>
 
         <div className="mt-12 text-center">
-          <p className="text-gray-500 text-sm italic">Made by fans, for fans.</p>
+          <p className="text-gray-500 text-sm italic">Made by people who watch too much anime.</p>
         </div>
       </section>
     </div>
