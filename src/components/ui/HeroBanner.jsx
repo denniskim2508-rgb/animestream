@@ -63,7 +63,7 @@ export default function HeroBanner({ animeList = [] }) {
     <section
       aria-roledescription="carousel"
       aria-label="Featured anime"
-      className="relative w-full h-[68vh] min-h-[440px] max-h-[640px] sm:h-[68vh] sm:min-h-[520px] sm:max-h-[760px] xl:h-[72vh] xl:max-h-[860px] overflow-hidden bg-[#030712] group/hero"
+      className="relative w-full h-[440px] sm:h-[68vh] sm:min-h-[520px] sm:max-h-[760px] xl:h-[72vh] xl:max-h-[860px] overflow-hidden bg-[#030712] group/hero"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
@@ -144,17 +144,17 @@ export default function HeroBanner({ animeList = [] }) {
       {/* Gradient: dark on the left and bottom, artwork stays visible right. */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 z-[2] sm:hidden bg-gradient-to-t from-[#030712] via-[#030712]/65 to-transparent"
+        className="absolute inset-0 z-[2] sm:hidden bg-gradient-to-t from-[#030712] via-[#030712]/60 to-transparent"
       />
       <div
         aria-hidden="true"
-        className="absolute inset-0 z-[2] sm:hidden bg-gradient-to-r from-[#030712]/95 via-[#030712]/45 to-transparent"
+        className="absolute inset-0 z-[2] sm:hidden bg-gradient-to-r from-[#030712]/90 via-[#030712]/40 to-transparent"
       />
       <div aria-hidden="true" className="absolute inset-0 z-[2] hidden sm:block bg-gradient-hero" />
 
       {/* Left-aligned copy */}
       <div className="absolute inset-x-0 bottom-0 z-[5]">
-        <div className="pb-14 sm:pb-20 px-4 sm:px-6 lg:px-8 2xl:px-12 max-w-[1400px]">
+        <div className="pb-12 sm:pb-20 px-4 sm:px-6 lg:px-8 2xl:px-12 max-w-[1400px]">
           <div
             className={`max-w-xl lg:max-w-2xl transition-all duration-500 ease-out ${
               isTransitioning ? 'opacity-0 translate-y-4' : 'opacity-100 translate-y-0'
@@ -173,7 +173,7 @@ export default function HeroBanner({ animeList = [] }) {
                 ))}
             </div>
 
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl xl:text-7xl font-black text-white mb-2 sm:mb-3 leading-[1.05] drop-shadow-[0_2px_12px_rgba(0,0,0,0.6)] max-w-3xl line-clamp-2 sm:line-clamp-3">
+            <h1 className="text-2xl sm:text-5xl lg:text-6xl xl:text-7xl font-black text-white mb-2 sm:mb-3 leading-[1.05] drop-shadow-[0_2px_12px_rgba(0,0,0,0.6)] max-w-3xl line-clamp-2 sm:line-clamp-3">
               {anime.title}
             </h1>
 
@@ -217,7 +217,7 @@ export default function HeroBanner({ animeList = [] }) {
             type="button"
             onClick={prev}
             aria-label="Previous featured anime"
-            className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-10 w-9 h-9 sm:w-12 sm:h-12 rounded-full bg-black/40 hover:bg-black/65 backdrop-blur-sm border border-white/10 flex items-center justify-center text-white opacity-70 hover:opacity-100 focus-visible:opacity-100 transition-all duration-200"
+            className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-10 w-9 h-9 sm:w-12 sm:h-12 rounded-full bg-black/40 hover:bg-black/65 backdrop-blur-sm border border-white/10 hidden sm:flex items-center justify-center text-white opacity-70 hover:opacity-100 focus-visible:opacity-100 transition-all duration-200"
           >
             <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
           </button>
@@ -225,7 +225,7 @@ export default function HeroBanner({ animeList = [] }) {
             type="button"
             onClick={next}
             aria-label="Next featured anime"
-            className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-10 w-9 h-9 sm:w-12 sm:h-12 rounded-full bg-black/40 hover:bg-black/65 backdrop-blur-sm border border-white/10 flex items-center justify-center text-white opacity-70 hover:opacity-100 focus-visible:opacity-100 transition-all duration-200"
+            className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-10 w-9 h-9 sm:w-12 sm:h-12 rounded-full bg-black/40 hover:bg-black/65 backdrop-blur-sm border border-white/10 hidden sm:flex items-center justify-center text-white opacity-70 hover:opacity-100 focus-visible:opacity-100 transition-all duration-200"
           >
             <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
           </button>
