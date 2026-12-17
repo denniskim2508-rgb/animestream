@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import AnimeCard from '../components/ui/AnimeCard'
+import ScrollRow from '../components/ui/ScrollRow'
 import ErrorState from '../components/ui/ErrorState'
 import { fetchBrowse } from '../api/anilist'
 import { getAllGenres } from '../data/mockData'
@@ -93,7 +94,7 @@ export default function Browse() {
       <h1 className="text-3xl font-black text-white mb-6">Browse Anime</h1>
 
       <div className="space-y-4 mb-8">
-        <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide pb-2 -mx-4 px-4">
+        <ScrollRow label="Genres" gapClass="gap-2" className="-mx-4" scrollClassName="items-center px-4 pb-2">
           <button
             onClick={() => setSelectedGenre('')}
             className={`shrink-0 px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
@@ -114,7 +115,7 @@ export default function Browse() {
               {g.name}
             </button>
           ))}
-        </div>
+        </ScrollRow>
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-2">

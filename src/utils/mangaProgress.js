@@ -51,6 +51,14 @@ export function loadMangaProgress(mangaId, uid) {
   return entry?.chapterId ? entry : null
 }
 
+export function removeMangaProgress(mangaId, uid) {
+  if (!mangaId) return
+  const map = readAll(uid)
+  if (!(mangaId in map)) return
+  delete map[mangaId]
+  writeAll(uid, map)
+}
+
 export function loadRecentMangaProgress(uid, limit = 12) {
   return Object.entries(readAll(uid))
     .map(([mangaId, entry]) => ({ mangaId, ...entry }))

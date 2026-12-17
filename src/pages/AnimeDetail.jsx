@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext'
 import { getStatusLabel, getFormatLabel } from '../data/mockData'
 import GenreTag from '../components/ui/GenreTag'
 import AnimeCard from '../components/ui/AnimeCard'
+import ScrollRow from '../components/ui/ScrollRow'
 import ShowMore from '../components/ui/ShowMore'
 import { SkeletonPage } from '../components/ui/Skeleton'
 import ErrorState from '../components/ui/ErrorState'
@@ -432,11 +433,11 @@ export default function AnimeDetail() {
         {recommendations.length > 0 && (
           <section className="mt-16">
             <h2 className="text-xl font-bold text-white mb-6">You Might Also Like</h2>
-            <div className="flex gap-4 overflow-x-auto scrollbar-hide pb-4">
+            <ScrollRow label="You Might Also Like" gapClass="gap-4" scrollClassName="pb-4">
               {recommendations.map((a) => (
                 <AnimeCard key={a.id} anime={a} size="normal" />
               ))}
-            </div>
+            </ScrollRow>
           </section>
         )}
 

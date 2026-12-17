@@ -1,13 +1,14 @@
 import { useState, useEffect } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
-import { TrendingUp, Clock, Shuffle, BookOpen, Eye, History } from 'lucide-react'
+import { TrendingUp, Clock, Shuffle, BookOpen, Eye, History, X } from 'lucide-react'
 import { getTrendingManga, getLatestManga, getRandomManga } from '../api/manga'
 import { SkeletonCarousel } from '../components/ui/Skeleton'
 import ErrorState from '../components/ui/ErrorState'
 import SearchAutocomplete from '../components/ui/SearchAutocomplete'
+import ScrollRow from '../components/ui/ScrollRow'
 import { useAuth } from '../context/AuthContext'
-import { loadRecentMangaProgress } from '../utils/mangaProgress'
+import { loadRecentMangaProgress, removeMangaProgress } from '../utils/mangaProgress'
 
 function MangaCard({ manga }) {
   return (
@@ -79,6 +80,11 @@ export default function MangaHome() {
     setContinueReading(loadRecentMangaProgress(user?.uid))
   }, [user?.uid])
 
+  const handleRemoveContinue = (mangaId) => {
+    removeMangaProgress(mangaId, user?.uid)
+    setContinueReading((prev) => prev.filter((entry) => entry.mangaId !== mangaId))
+  }
+
   return (
     <div className="min-h-screen bg-gray-950">
       {randomManga && (
@@ -130,44 +136,54 @@ export default function MangaHome() {
               <History className="w-5 h-5 text-primary-light" /> Continue Reading
             </h2>
           </div>
-          <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-2">
+          <ScrollRow label="Continue Reading" gapClass="gap-3">
             {continueReading.map((entry) => (
-              <Link
-                key={entry.mangaId}
-                to={`/manga/${entry.mangaId}/read/${encodeURIComponent(entry.chapterId)}`}
-                className="w-[160px] sm:w-[200px] shrink-0 group"
-              >
-                <div className="aspect-[3/4] rounded-xl overflow-hidden relative bg-gray-900">
-                  {entry.coverImage ? (
-                    <img
-                      src={entry.coverImage}
-                      alt={entry.title || 'Manga cover'}
-                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                      onError={(e) => { e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent((entry.title || '?').slice(0, 2))}&background=7c3aed&color=fff&size=200` }}
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-gray-800">
-                      <BookOpen className="w-8 h-8 text-gray-600" />
-                    </div>
-                  )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent" />
-                  <span className="absolute bottom-2 left-2 px-1.5 py-0.5 rounded bg-black/70 text-[10px] font-semibold text-white backdrop-blur-sm">
-                    {entry.chapterNum ? `Ch. ${entry.chapterNum}` : 'Resume'}
-                  </span>
-                </div>
-                <div className="mt-2 px-1">
-                  <h3 className="text-sm font-semibold text-white truncate group-hover:text-primary-light transition-colors">
-                    {entry.title || 'Manga'}
-                  </h3>
-                  <p className="text-[11px] text-gray-500 mt-0.5 truncate">
-                    {entry.pageCount > 0
-                      ? `Page ${(entry.page || 0) + 1} of ${entry.pageCount}`
-                      : 'Continue reading'}
-                  </p>
-                </div>
-              </Link>
+              <div key={entry.mangaId} className="w-[160px] sm:w-[200px] shrink-0 group relative">
+                <Link
+                  to={`/manga/${entry.mangaId}/read/${encodeURIComponent(entry.chapterId)}`}
+                  className="block"
+                >
+                  <div className="aspect-[3/4] rounded-xl overflow-hidden relative bg-gray-900">
+                    {entry.coverImage ? (
+                      <img
+                        src={entry.coverImage}
+                        alt={entry.title || 'Manga cover'}
+                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        onError={(e) => { e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent((entry.title || '?').slice(0, 2))}&background=7c3aed&color=fff&size=200` }}
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center bg-gray-800">
+                        <BookOpen className="w-8 h-8 text-gray-600" />
+                      </div>
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent" />
+                    <span className="absolute bottom-2 left-2 px-1.5 py-0.5 rounded bg-black/70 text-[10px] font-semibold text-white backdrop-blur-sm">
+                      {entry.chapterNum ? `Ch. ${entry.chapterNum}` : 'Resume'}
+                    </span>
+                  </div>
+                  <div className="mt-2 px-1">
+                    <h3 className="text-sm font-semibold text-white truncate group-hover:text-primary-light transition-colors">
+                      {entry.title || 'Manga'}
+                    </h3>
+                    <p className="text-[11px] text-gray-500 mt-0.5 truncate">
+                      {entry.pageCount > 0
+                        ? `Page ${(entry.page || 0) + 1} of ${entry.pageCount}`
+                        : 'Continue reading'}
+                    </p>
+                  </div>
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => handleRemoveContinue(entry.mangaId)}
+                  aria-label={`Remove ${entry.title || 'manga'} from Continue Reading`}
+                  title="Remove from Continue Reading"
+                  className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/70 border border-white/15 flex items-center justify-center text-gray-200 hover:bg-red-500 hover:text-white transition-colors z-10 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             ))}
-          </div>
+          </ScrollRow>
         </section>
       )}
 
@@ -191,11 +207,11 @@ export default function MangaHome() {
               </h2>
               <Link to="/manga/search?sort=trending" className="text-xs text-primary-light hover:underline">See All</Link>
             </div>
-            <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-2">
+            <ScrollRow label="Trending Manga" gapClass="gap-3">
               {(trending?.data || []).map((manga) => (
                 <MangaCard key={manga.id} manga={manga} />
               ))}
-            </div>
+            </ScrollRow>
           </section>
 
           <section className="mb-8 px-4 sm:px-6 lg:px-8">
@@ -205,11 +221,11 @@ export default function MangaHome() {
               </h2>
               <Link to="/manga/search?sort=latest" className="text-xs text-primary-light hover:underline">See All</Link>
             </div>
-            <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-2">
+            <ScrollRow label="Latest Updates" gapClass="gap-3">
               {(latest?.data || []).map((manga) => (
                 <MangaCard key={manga.id} manga={manga} />
               ))}
-            </div>
+            </ScrollRow>
           </section>
         </>
       )}
