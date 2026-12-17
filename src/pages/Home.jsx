@@ -83,7 +83,7 @@ export default function Home() {
           streaming home page: resume, then what's newly out, then discovery. */}
       {/* Full width so a large monitor has no empty side gutters; the padding
           classes on each row keep content off the screen edges. */}
-      <div className="w-full space-y-10 sm:space-y-14 mt-6 sm:-mt-8 relative z-10">
+      <div className="w-full space-y-10 sm:space-y-14 mt-6 sm:mt-8 relative z-10">
         {cwList.length > 0 && (
           <section className="relative group/section">
             <div className="flex items-center justify-between mb-4 px-4 sm:px-6 lg:px-8 2xl:px-12">
