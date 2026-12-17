@@ -20,13 +20,15 @@ service cloud.firestore {
 
     // Comments and replies must be posted by the signed-in author using their
     // own profile identity, with a fixed, typed payload (no forged likes,
-    // pin flags, timestamps, or privileged fields).
+    // pin flags, timestamps, or privileged fields). Existence is checked with
+    // exists(); get() returns a Resource that has no `.exists` property, and
+    // reading a missing property fails the whole rule.
     function canCreateComment(allowedKeys) {
       return isSignedIn() &&
         request.auth.uid is string &&
         request.resource.data.uid == request.auth.uid &&
         request.resource.data.uid is string &&
-        userProfile().exists &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
         request.resource.data.name == userProfile().data.name &&
         validAuthorName(request.resource.data.name) &&
         validCommentText(request.resource.data.text) &&
@@ -129,6 +131,13 @@ service cloud.firestore {
           request.resource.data.read is bool;
         allow delete: if request.auth != null && request.auth.uid == userId;
       }
+    }
+
+    // The home page "Community Comments" row queries messages across every
+    // anime as a collection group. Firestore only allows a collection group
+    // query through a rule with a recursive wildcard, so reads are granted here.
+    match /{path=**}/messages/{commentId} {
+      allow read: if true;
     }
 
     match /comments/{animeId}/episodes/{episode}/messages/{commentId} {

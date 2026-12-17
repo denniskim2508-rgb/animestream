@@ -136,7 +136,7 @@ export default function CommunityComments() {
 
   return (
     <section className="relative group/section">
-      <div className="flex items-center justify-between mb-4 px-4 sm:px-6 lg:px-8">
+      <div className="flex items-center justify-between mb-4 px-4 sm:px-6 lg:px-8 2xl:px-12">
         <h2 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
           <MessageCircle className="w-5 h-5 text-primary-light" /> Community Comments
         </h2>
@@ -184,7 +184,7 @@ export default function CommunityComments() {
           <div
             ref={scrollRef}
             onScroll={checkScroll}
-            className="flex gap-3 overflow-x-auto scrollbar-hide px-4 sm:px-6 lg:px-8 pb-4"
+            className="flex gap-3 overflow-x-auto scrollbar-hide px-4 sm:px-6 lg:px-8 2xl:px-12 pb-4"
           >
             {sorted.map((c) => (
               <CommentCard key={c.id} c={c} onClick={handleClick} />

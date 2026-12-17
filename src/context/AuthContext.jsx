@@ -28,9 +28,6 @@ import { ADMIN_EMAILS } from '../config/admin'
 import {
   loadAudioPreference,
   saveAudioPreference,
-  loadAudioPreferenceManual,
-  saveAudioPreferenceManual,
-  derivePreferredAudio,
 } from '../utils/videoSettings'
 import { DEFAULT_WATCH_STATUS, isValidWatchStatus, normalizeWatchlist } from '../utils/watchlist'
 
@@ -116,9 +113,10 @@ export function AuthProvider({ children }) {
   const unreadCount = notifications.filter((n) => !n.read).length
   const isAdmin = isAdminEmail(user?.email)
 
-  // Choosing a language is an explicit user action: it wins over any stored or
-  // learned preference for this session and persists as the new preference
-  // (Firestore for signed-in users, localStorage for guests).
+  // The viewer's usual audio. It applies to every anime they open, until they
+  // pick the other audio themselves (here, on an anime page, or in the player).
+  // Persists on this device and in the profile for signed-in users; a per-anime
+  // fallback when one audio is missing never comes through here.
   const setAudioMode = useCallback((mode) => {
     const next = mode === 'dub' ? 'dub' : 'sub'
     const uid = userRef.current?.uid
@@ -127,9 +125,6 @@ export function AuthProvider({ children }) {
     // Stored on this device first so the choice is remembered even if the
     // profile write below is rejected or the connection drops.
     saveAudioPreference(next, uid)
-    // Remember that this was a deliberate choice so behaviour-based learning
-    // never silently overrides it on a later session.
-    saveAudioPreferenceManual(uid)
     if (uid) {
       updateDoc(doc(db, 'users', uid), { preferredAudio: next }).catch(() => {})
     }
@@ -389,34 +384,19 @@ export function AuthProvider({ children }) {
     const existing = list.filter((e) => e.animeId !== String(animeId))
     const updated = [entry, ...existing].slice(0, 20)
     latestCwRef.current = updated
-    // Count a watch once per (episode, audio) pairing: retries, provider
-    // switches and re-renders of the same episode must not inflate the signal.
-    const counts = !(sameEpisode && prev?.audioMode === audio)
-    const nextSub = (u.subWatchCount || 0) + (counts && audio === 'sub' ? 1 : 0)
-    const nextDub = (u.dubWatchCount || 0) + (counts && audio === 'dub' ? 1 : 0)
-    // Learn the viewer's audio habit: a clear dub majority means they watch
-    // dubs, a clear sub majority means subs. Manual picks always win.
-    const learned = loadAudioPreferenceManual(u.uid) ? null : derivePreferredAudio(nextSub, nextDub)
-    const learnedChanged = learned && learned !== u.preferredAudio
-    if (learnedChanged) {
-      saveAudioPreference(learned, u.uid)
-      setAudioModeState(learned)
-    }
+    // The audio preference is NOT changed here. This entry records what played
+    // (which may be a fallback to the other audio), and a fallback must not
+    // overwrite the viewer's usual audio. Only an explicit pick (setAudioMode)
+    // changes the preference.
     setUser((prev) => ({
       ...prev,
       continueWatching: updated,
-      subWatchCount: nextSub,
-      dubWatchCount: nextDub,
-      ...(learnedChanged ? { preferredAudio: learned } : {}),
       ...(watchlistChanged ? { watchlist: nextWatchlist } : {}),
     }))
     cwWriteQueueRef.current = cwWriteQueueRef.current
       .catch(() => {})
       .then(() => updateDoc(doc(db, 'users', u.uid), {
         continueWatching: updated,
-        subWatchCount: nextSub,
-        dubWatchCount: nextDub,
-        ...(learnedChanged ? { preferredAudio: learned } : {}),
         ...(watchlistChanged ? { watchlist: nextWatchlist } : {}),
       }))
   }, [])

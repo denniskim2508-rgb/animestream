@@ -27,7 +27,7 @@ export default function AnimeCarousel({ title, animeList, size = 'normal', seeAl
 
   return (
     <div className="relative group/section">
-      <div className="flex items-center justify-between mb-4 px-4 sm:px-6 lg:px-8">
+      <div className="flex items-center justify-between mb-4 px-4 sm:px-6 lg:px-8 2xl:px-12">
         <h2 className="text-lg sm:text-xl font-bold text-white">{title}</h2>
         {seeAllLink && (
           <Link
@@ -62,7 +62,7 @@ export default function AnimeCarousel({ title, animeList, size = 'normal', seeAl
         <div
           ref={scrollRef}
           onScroll={checkScroll}
-          className="flex gap-3 overflow-x-auto scrollbar-hide px-4 sm:px-6 lg:px-8 pb-4"
+          className="flex gap-3 overflow-x-auto scrollbar-hide px-4 sm:px-6 lg:px-8 2xl:px-12 pb-4"
         >
           {animeList.map((anime) => (
             <AnimeCard key={anime.id} anime={anime} size={size} />

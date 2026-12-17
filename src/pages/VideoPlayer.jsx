@@ -41,14 +41,18 @@ export default function VideoPlayer() {
   const [cdnHeaders, setCdnHeaders] = useState({})
   const [hasSub, setHasSub] = useState(true)
   const [hasDub, setHasDub] = useState(false)
+  const [availLoaded, setAvailLoaded] = useState(false)
   const { user, loading: authLoading, addContinueWatching, updateContinueWatchingProgress, addWatchMinutes, setAudioMode, audioMode: preferredAudioMode } = useAuth()
 
-  // Explicit ?audio= wins, then the preference stored on this device (per
-  // account when signed in), then the saved profile preference. This keeps a
-  // dub watcher on dubs when they land on /watch without a param, and when the
-  // profile still says sub because the write never landed.
+  // Explicit ?audio= wins (or a fallback for this anime), then the viewer's
+  // usual audio: context keeps it synced to the device and the profile. A
+  // fallback never changes it, so the next anime starts in it again.
   const storedAudio = user ? loadAudioPreference(user.uid) : loadAudioPreference()
-  const audioMode = searchParams.get('audio') || storedAudio || user?.preferredAudio || preferredAudioMode || 'sub'
+  const audioMode = searchParams.get('audio') || preferredAudioMode || storedAudio || user?.preferredAudio || 'sub'
+  // Episode links ask for the usual audio again instead of copying a fallback
+  // from the URL, so an episode that has a dub starts in dub even when the
+  // previous episode had none.
+  const linkAudio = preferredAudioMode || audioMode
 
   const [showNextEpisode, setShowNextEpisode] = useState(false)
   const [nextEpLoading, setNextEpLoading] = useState(false)
@@ -243,13 +247,22 @@ export default function VideoPlayer() {
   useEffect(() => {
     if (!animeId || !currentEp) return
     let cancelled = false
+    setAvailLoaded(false)
     fetchEpisodeAvailability(animeId, currentEp)
       .then((avail) => {
         if (cancelled) return
         setHasSub(!!avail.hasSub)
         setHasDub(!!avail.hasDub)
+        setAvailLoaded(true)
       })
-      .catch(() => {})
+      .catch(() => {
+        if (cancelled) return
+        // No availability data: do not force a switch. Try the preferred audio
+        // and let the stream resolver tell us if it is missing.
+        setHasSub(true)
+        setHasDub(true)
+        setAvailLoaded(true)
+      })
     return () => { cancelled = true }
   }, [animeId, currentEp])
 
@@ -288,6 +301,17 @@ export default function VideoPlayer() {
           setLoading(false)
         } catch (err) {
           if (cancelled) return
+          // The availability check can miss or fail. If the resolver itself
+          // reports this audio missing, retry in the other one for this anime.
+          // The viewer's stored preference is left as it is.
+          if (err.code === 'DUB_NOT_AVAILABLE' && audioMode === 'dub') {
+            navigate(`/watch/${animeId}/${currentEp}?total=${totalEpisodes}&audio=sub`, { replace: true })
+            return
+          }
+          if (err.code === 'SUB_NOT_AVAILABLE' && audioMode === 'sub') {
+            navigate(`/watch/${animeId}/${currentEp}?total=${totalEpisodes}&audio=dub`, { replace: true })
+            return
+          }
           console.error('[VideoPlayer] Resolve error:', err)
           setStreamError(err.message || 'Stream not available')
           setLoading(false)
@@ -305,16 +329,19 @@ export default function VideoPlayer() {
       const elapsed = (Date.now() - watchStartRef.current) / 60000
       if (elapsed > 0.5) addWatchMinutes(Math.round(elapsed))
     }
-  }, [animeId, currentEp, audioMode, retryKey, authLoading])
+  }, [animeId, currentEp, audioMode, retryKey, authLoading, navigate])
 
   useEffect(() => {
+    // Wait for the availability check. hasDub starts false, and acting on that
+    // default sent dub viewers to sub before the real answer arrived.
+    if (!availLoaded) return
     if (hasSub && hasDub) return
     if (audioMode === 'sub' && !hasSub && hasDub) {
       navigate(`/watch/${animeId}/${currentEp}?total=${totalEpisodes}&audio=dub`, { replace: true })
     } else if (audioMode === 'dub' && !hasDub && hasSub) {
       navigate(`/watch/${animeId}/${currentEp}?total=${totalEpisodes}&audio=sub`, { replace: true })
     }
-  }, [hasSub, hasDub, audioMode, animeId, currentEp, totalEpisodes, navigate])
+  }, [availLoaded, hasSub, hasDub, audioMode, animeId, currentEp, totalEpisodes, navigate])
 
   useEffect(() => {
     if (!anime?.relations?.length) return
@@ -672,8 +699,8 @@ export default function VideoPlayer() {
   const goToNextEpisode = useCallback(() => {
     if (hasNavigatedRef.current) return
     hasNavigatedRef.current = true
-    navigate(`/watch/${animeId}/${currentEp + 1}?total=${totalEpisodes}&audio=${audioMode}`)
-  }, [animeId, currentEp, totalEpisodes, audioMode, navigate])
+    navigate(`/watch/${animeId}/${currentEp + 1}?total=${totalEpisodes}&audio=${linkAudio}`)
+  }, [animeId, currentEp, totalEpisodes, linkAudio, navigate])
 
   useEffect(() => {
     if (!showNextEpisode || nextEpLoading || hasNavigatedRef.current) return
@@ -1214,7 +1241,7 @@ export default function VideoPlayer() {
           <div className="flex items-center gap-3">
             {currentEp > 1 ? (
               <Link
-                to={`/watch/${animeId}/${currentEp - 1}?total=${totalEpisodes}&audio=${audioMode}`}
+                to={`/watch/${animeId}/${currentEp - 1}?total=${totalEpisodes}&audio=${linkAudio}`}
                 className="flex items-center gap-2 px-4 py-2 bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white rounded-lg transition-colors text-sm"
               >
                 <SkipBack className="w-4 h-4" /> Prev
@@ -1226,7 +1253,7 @@ export default function VideoPlayer() {
             )}
             {hasNextEpisode ? (
               <Link
-                to={`/watch/${animeId}/${currentEp + 1}?total=${totalEpisodes}&audio=${audioMode}`}
+                to={`/watch/${animeId}/${currentEp + 1}?total=${totalEpisodes}&audio=${linkAudio}`}
                 className="flex items-center gap-2 px-4 py-2 bg-primary/20 hover:bg-primary/30 text-primary-light rounded-lg transition-colors text-sm"
               >
                 Next <SkipForward className="w-4 h-4" />
@@ -1270,7 +1297,7 @@ export default function VideoPlayer() {
                   return filtered.map((ep) => (
                     <Link
                       key={ep}
-                      to={`/watch/${animeId}/${ep}?total=${totalEpisodes}&audio=${audioMode}`}
+                      to={`/watch/${animeId}/${ep}?total=${totalEpisodes}&audio=${linkAudio}`}
                       className={`flex items-center gap-3 px-4 py-3 border-b border-white/5 transition-colors ${
                         ep === currentEp ? 'bg-primary/10' : 'hover:bg-white/5'
                       }`}

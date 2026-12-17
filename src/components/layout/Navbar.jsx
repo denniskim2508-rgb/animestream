@@ -83,7 +83,7 @@ export default function Navbar() {
         scrolled ? 'glass shadow-lg shadow-black/20' : 'bg-gradient-to-b from-black/80 to-transparent'
       }`}
     >
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="px-4 sm:px-6 lg:px-8 2xl:px-12">
         <div className="flex items-center justify-between h-16">
           <div className="flex items-center gap-8">
             <Link to="/" className="flex items-center gap-2 shrink-0">

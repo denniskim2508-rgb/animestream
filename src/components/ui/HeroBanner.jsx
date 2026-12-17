@@ -85,7 +85,7 @@ export default function HeroBanner({ animeList }) {
       <div className="absolute inset-0 bg-gradient-to-r from-[#030712]/90 via-[#030712]/40 to-transparent sm:hidden" />
       <div className="absolute inset-0 bg-gradient-hero hidden sm:block" />
 
-      <div className="absolute bottom-0 left-0 right-0 pb-12 sm:pb-20 px-4 sm:px-6 lg:px-8 max-w-[1440px] mx-auto">
+      <div className="absolute bottom-0 left-0 right-0 pb-12 sm:pb-20 px-4 sm:px-6 lg:px-8 2xl:px-12">
         <div
           className={`transition-all duration-600 ${
             isTransitioning ? 'opacity-0 translate-y-4' : 'opacity-100 translate-y-0'

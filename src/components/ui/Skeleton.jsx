@@ -33,7 +33,7 @@ export function SkeletonPage() {
   return (
     <div className="min-h-screen bg-gray-950">
       <SkeletonBanner />
-      <div className="max-w-[1440px] mx-auto space-y-12 -mt-20 relative z-10">
+      <div className="w-full space-y-12 -mt-20 relative z-10">
         <SkeletonCarousel />
         <SkeletonCarousel />
         <SkeletonCarousel />

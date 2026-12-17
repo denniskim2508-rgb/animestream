@@ -35,11 +35,13 @@ export function saveVideoSetting(key, value) {
   } catch { /* silent */ }
 }
 
-// Audio preference ('sub' | 'dub'), used to fill the player's audio when a
-// /watch link arrives without an ?audio= param. Guests store it once; a
-// signed-in viewer gets a per-account entry (`audioPreference:<uid>`) so two
-// people sharing a device keep their own choice, and so the preference still
-// survives when the profile write is refused by the server.
+// The viewer's usual audio ('sub' | 'dub'): what the player starts in for every
+// anime. It is one preference for the whole account, not per show. When an
+// anime has no stream in that audio, the player falls back for that anime only
+// and leaves this value alone. Guests store it once; a signed-in viewer gets a
+// per-account entry (`audioPreference:<uid>`) so two people sharing a device
+// keep their own choice, and so the preference still survives when the profile
+// write is refused by the server.
 const AUDIO_KEY = 'audioPreference'
 
 const audioKey = (base, uid) => (uid ? `${base}:${uid}` : base)
@@ -57,27 +59,3 @@ export function saveAudioPreference(value, uid) {
   try { localStorage.setItem(audioKey(AUDIO_KEY, uid), value) } catch { /* silent */ }
 }
 
-// True once the viewer has picked sub/dub themselves. A manual pick outranks
-// anything inferred from viewing behaviour, so learning stops. Kept per
-// account for the same reason as the preference itself.
-const AUDIO_MANUAL_KEY = 'audioPreferenceManual'
-
-export function loadAudioPreferenceManual(uid) {
-  try { return localStorage.getItem(audioKey(AUDIO_MANUAL_KEY, uid)) === '1' } catch { /* silent */ }
-  return false
-}
-
-export function saveAudioPreferenceManual(uid) {
-  try { localStorage.setItem(audioKey(AUDIO_MANUAL_KEY, uid), '1') } catch { /* silent */ }
-}
-
-/** Flip to the learned preference only on a clear majority over a real sample. */
-export const AUDIO_LEARN_MIN_SAMPLE = 3
-
-export function derivePreferredAudio(subCount, dubCount) {
-  const sub = Number(subCount) || 0
-  const dub = Number(dubCount) || 0
-  if (dub >= AUDIO_LEARN_MIN_SAMPLE && dub > sub * 2) return 'dub'
-  if (sub >= AUDIO_LEARN_MIN_SAMPLE && sub > dub * 2) return 'sub'
-  return null
-}

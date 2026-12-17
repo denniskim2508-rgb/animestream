@@ -5,7 +5,7 @@ import { getAllGenres } from '../../data/mockData'
 export default function Footer() {
   return (
     <footer className="bg-surface border-t border-white/5 mt-20">
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className="px-4 sm:px-6 lg:px-8 2xl:px-12 py-12">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
           <div className="col-span-2 md:col-span-1">
             <Link to="/home" className="flex items-center gap-2 mb-4">
