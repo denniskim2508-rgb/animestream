@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { Search, Bell, Menu, X, User, ChevronDown, LogOut, Settings, Crown, Film, Play, List, Download, BookOpen, Server } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { fetchAniListUserList } from '../../api/anilist'
+import { FALLBACK_AVATAR } from '../../data/avatars'
 import SearchAutocomplete from '../ui/SearchAutocomplete'
 
 const navLinks = [
@@ -169,7 +170,7 @@ export default function Navbar() {
                     src={user.avatar}
                     alt={user.name}
                     className="w-8 h-8 rounded-full object-cover ring-2 ring-primary/50"
-                    onError={(e) => { e.target.src = 'https://ui-avatars.com/api/?name=U&background=E01B24&color=fff&size=64' }}
+                    onError={(e) => { e.target.src = FALLBACK_AVATAR }}
                   />
                   <ChevronDown className={`w-4 h-4 text-gray-300 hidden sm:block transition-transform duration-200 ${profileOpen ? 'rotate-180' : ''}`} />
                 </button>
@@ -194,7 +195,7 @@ export default function Navbar() {
                           src={user.avatar}
                           alt={user.name}
                           className="w-10 h-10 rounded-full object-cover ring-2 ring-primary/40"
-                          onError={(e) => { e.target.src = 'https://ui-avatars.com/api/?name=U&background=E01B24&color=fff&size=64' }}
+                          onError={(e) => { e.target.src = FALLBACK_AVATAR }}
                         />
                         <div className="min-w-0">
                           <p className="text-sm font-semibold text-white truncate">{user.name}</p>

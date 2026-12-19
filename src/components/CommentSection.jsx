@@ -6,13 +6,14 @@ import {
 import { db } from '../firebase'
 import { useAuth } from '../context/AuthContext'
 import { BADGES, checkBadges } from '../data/badges'
+import { FALLBACK_AVATAR } from '../data/avatars'
 import {
   MessageCircle, Send, Loader2, SmilePlus, ThumbsUp, ThumbsDown,
   Reply, MoreHorizontal, Pin, AlertTriangle, ChevronDown, ChevronUp, Trash2, Flag,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
-const PLACEHOLDER_AVATAR = 'https://ui-avatars.com/api/?name=User&background=6d28d9&color=fff&size=96'
+const PLACEHOLDER_AVATAR = FALLBACK_AVATAR
 
 // Client-side spam guard: comments and replies share a per-session cooldown.
 // Server enforcement is handled by firestore.rules (auth + field whitelist).
@@ -379,7 +380,7 @@ function CommentItem({ c, user, animeId, episode, onPin, pinnedId, hideSpoilers 
                 <ReplyItem key={r.id} reply={r} user={user} episodePath={episodePath} />
               ))}
               <form onSubmit={handleReply} className="flex items-center gap-2 mt-2">
-                <img src={user?.avatar || PLACEHOLDER_AVATAR} alt="" className="w-6 h-6 rounded-full object-cover shrink-0" />
+                <img src={user?.avatar || PLACEHOLDER_AVATAR} alt="" onError={(e) => { e.target.src = PLACEHOLDER_AVATAR }} className="w-6 h-6 rounded-full object-cover shrink-0" />
                 <input
                   type="text" value={replyText} onChange={(e) => setReplyText(e.target.value)}
                   placeholder="Write a reply..." maxLength={500}

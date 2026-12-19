@@ -3,10 +3,11 @@ import { collectionGroup, query, orderBy, onSnapshot, limit } from 'firebase/fir
 import { db } from '../firebase'
 import { useAuth } from '../context/AuthContext'
 import { BADGES } from '../data/badges'
+import { FALLBACK_AVATAR } from '../data/avatars'
 import { MessageCircle, ThumbsUp, Reply, EyeOff, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 
-const PLACEHOLDER_AVATAR = 'https://ui-avatars.com/api/?name=User&background=6d28d9&color=fff&size=96'
+const PLACEHOLDER_AVATAR = FALLBACK_AVATAR
 
 function formatTime(ts) {
   if (!ts) return ''

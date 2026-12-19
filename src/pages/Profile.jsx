@@ -1,7 +1,7 @@
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
-import { AVATAR_CHARACTERS } from '../data/avatars'
+import { AVATAR_CHARACTERS, FALLBACK_AVATAR } from '../data/avatars'
 import { getStatusLabel } from '../data/mockData'
 import { BADGES } from '../data/badges'
 import { Crown, Calendar, Film, Heart, Clock, ListChecks, Settings, Play, X, Check, Trash2, Award } from 'lucide-react'
@@ -132,7 +132,7 @@ export default function Profile() {
               src={user.avatar}
               alt={user.name}
               className="w-24 h-24 rounded-2xl object-cover ring-4 ring-primary/30"
-              onError={(e) => { e.target.src = 'https://ui-avatars.com/api/?name=U&background=E01B24&color=fff&size=128' }}
+              onError={(e) => { e.target.src = FALLBACK_AVATAR }}
             />
             <div className="absolute -bottom-2 -right-2 w-8 h-8 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center">
               <Crown className="w-4 h-4 text-white" />
@@ -317,7 +317,7 @@ export default function Profile() {
                         alt={char.name}
                         className="w-full h-full object-cover"
                         onError={(e) => {
-                          e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(char.name)}&background=7c3aed&color=fff&size=128`
+                          e.target.src = FALLBACK_AVATAR
                         }}
                       />
                     </div>

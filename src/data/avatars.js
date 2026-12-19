@@ -170,3 +170,8 @@ export function getRandomAvatar() {
   const idx = Math.floor(Math.random() * AVATAR_CHARACTERS.length)
   return AVATAR_CHARACTERS[idx]
 }
+
+// Shown when an avatar picture cannot load. It is built into the page, so it
+// works with no network and cannot fail like an outside image host can.
+const FALLBACK_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#6d28d9"/><circle cx="32" cy="25" r="11" fill="#fff"/><path d="M12 60c2-13 10-19 20-19s18 6 20 19" fill="#fff"/></svg>'
+export const FALLBACK_AVATAR = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(FALLBACK_SVG)}`

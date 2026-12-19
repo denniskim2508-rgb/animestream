@@ -6,7 +6,7 @@
 //   - /assets/*    → cache first (hashed filenames, so they never go stale)
 //   - images       → cache first, capped so storage cannot grow unbounded
 //   - /api/*, HLS, video, range requests → never intercepted
-const VERSION = 'v1'
+const VERSION = 'v2'
 const SHELL_CACHE = `kaisen-shell-${VERSION}`
 const STATIC_CACHE = `kaisen-static-${VERSION}`
 const IMAGE_CACHE = `kaisen-images-${VERSION}`
@@ -52,13 +52,20 @@ async function trimCache(cacheName, max) {
   await Promise.all(keys.slice(0, keys.length - max).map((key) => cache.delete(key)))
 }
 
-async function cacheFirst(request, cacheName, max) {
+// `mustBeImage` keeps a non-image reply (for example the web page the server
+// returns for a missing file, or a half-written download) out of the cache.
+// An <img> cannot show that, so caching it would leave a broken picture until
+// the cache was cleared by hand.
+async function cacheFirst(request, cacheName, max, mustBeImage = false) {
   const cache = await caches.open(cacheName)
   const cached = await cache.match(request)
   if (cached) return cached
   try {
     const response = await fetch(request)
-    if (response && (response.ok || response.type === 'opaque')) {
+    const type = response?.headers.get('content-type') || ''
+    const cacheable = response && (response.ok || response.type === 'opaque') &&
+      (!mustBeImage || (response.type === 'opaque' || type.startsWith('image/')))
+    if (cacheable) {
       await cache.put(request, response.clone())
       if (max) trimCache(cacheName, max)
     }
@@ -102,6 +109,6 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (request.destination === 'image' || /\.(png|jpe?g|webp|gif|svg|ico)$/i.test(url.pathname)) {
-    event.respondWith(cacheFirst(request, IMAGE_CACHE, MAX_IMAGES))
+    event.respondWith(cacheFirst(request, IMAGE_CACHE, MAX_IMAGES, true))
   }
 })
