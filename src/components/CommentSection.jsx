@@ -39,7 +39,7 @@ function EmojiPicker({ onSelect, onClose }) {
   }, [onClose])
 
   return (
-    <div ref={ref} className="absolute bottom-full right-0 mb-2 w-[280px] sm:w-[320px] bg-gray-900 border border-white/10 rounded-xl shadow-2xl shadow-black/50 z-50 overflow-hidden">
+    <div ref={ref} className="absolute bottom-full right-0 mb-2 w-[280px] sm:w-[320px] bg-[#0f172a] border border-white/10 rounded-xl shadow-2xl shadow-black/50 z-50 overflow-hidden">
       <div className="flex gap-0.5 px-2 pt-2 overflow-x-auto scrollbar-hide">
         {Object.keys(EMOJI_CATEGORIES).map((cat) => (
           <button key={cat} onClick={() => setActiveCategory(cat)} className={`px-2 py-1 text-[10px] font-medium rounded-lg whitespace-nowrap transition-colors ${activeCategory === cat ? 'bg-primary text-white' : 'text-gray-400 hover:text-white hover:bg-white/5'}`}>
@@ -171,7 +171,7 @@ function ReplyItem({ reply, user, episodePath }) {
             <div className="relative">
               <button onClick={() => setShowMore(!showMore)} className="text-gray-600 hover:text-gray-400"><MoreHorizontal className="w-3 h-3" /></button>
               {showMore && (
-                <button onClick={async () => { await deleteDoc(doc(db, episodePath, reply.id)); setShowMore(false) }} className="absolute top-0 left-6 bg-gray-800 border border-white/10 rounded-lg px-2 py-1 text-[10px] text-red-400 hover:bg-gray-700 whitespace-nowrap z-10 flex items-center gap-1">
+                <button onClick={async () => { await deleteDoc(doc(db, episodePath, reply.id)); setShowMore(false) }} className="absolute top-0 left-6 bg-[#0f172a] border border-white/10 rounded-lg px-2 py-1 text-[10px] text-red-400 hover:bg-white/10 whitespace-nowrap z-10 flex items-center gap-1">
                   <Trash2 className="w-2.5 h-2.5" /> Delete
                 </button>
               )}
@@ -354,7 +354,7 @@ function CommentItem({ c, user, animeId, episode, onPin, pinnedId, hideSpoilers 
                 <MoreHorizontal className="w-4 h-4" />
               </button>
               {showMore && (
-                <div className="absolute right-0 top-full mt-1 bg-gray-800 border border-white/10 rounded-lg shadow-xl z-20 overflow-hidden min-w-[120px]">
+                <div className="absolute right-0 top-full mt-1 bg-[#0f172a] border border-white/10 rounded-lg shadow-xl z-20 overflow-hidden min-w-[120px]">
                   {isOwner && (
                     <button onClick={async () => { await deleteDoc(doc(db, `comments/${animeId}/episodes/${episode}/messages`, c.id)); setShowMore(false) }} className="w-full flex items-center gap-2 px-3 py-2 text-xs text-red-400 hover:bg-white/5 transition-colors">
                       <Trash2 className="w-3 h-3" /> Delete
@@ -384,12 +384,12 @@ function CommentItem({ c, user, animeId, episode, onPin, pinnedId, hideSpoilers 
                 <input
                   type="text" value={replyText} onChange={(e) => setReplyText(e.target.value)}
                   placeholder="Write a reply..." maxLength={500}
-                  className="flex-1 px-3 py-1.5 bg-white/5 border border-white/10 rounded-lg text-xs text-white placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-primary/50"
+                  className="flex-1 px-3 py-1.5 bg-[#0f172a] border border-white/10 rounded-lg text-xs text-white placeholder-gray-500 focus:outline-none focus:border-primary-light/50 focus:ring-1 focus:ring-primary-light/40"
                 />
                 <button type="button" onClick={() => setReplySpoiler(!replySpoiler)} className={`p-1.5 rounded-lg transition-colors ${replySpoiler ? 'bg-yellow-500/20 text-yellow-400' : 'text-gray-500 hover:text-gray-300 hover:bg-white/5'}`} title="Contains spoilers">
                   <AlertTriangle className="w-3.5 h-3.5" />
                 </button>
-                <button type="submit" disabled={sendingReply || replyText.trim().length < 2} className="p-1.5 bg-primary hover:bg-primary-dark disabled:opacity-40 text-white rounded-lg transition-colors">
+                <button type="submit" disabled={sendingReply || replyText.trim().length < 2} className="p-1.5 bg-primary-light hover:bg-[#7dd3fc] disabled:opacity-40 text-[#04121f] rounded-lg transition-colors">
                   {sendingReply ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
                 </button>
               </form>
@@ -524,15 +524,15 @@ export default function CommentSection({ animeId, episode, animeTitle, animeCove
 
   return (
     <div className="mt-6">
-      <div className="flex items-center gap-2 mb-4">
-        <MessageCircle className="w-5 h-5 text-primary" />
-        <h3 className="text-lg font-bold text-white">
+      <div className="flex items-center gap-2.5 mb-4">
+        <span aria-hidden="true" className="w-[3px] h-5 rounded-full bg-primary-light" />
+        <h3 className="font-display text-lg font-bold tracking-tight text-white">
           Comments <span className="text-gray-500 font-normal text-sm">({comments.length})</span>
         </h3>
       </div>
 
       {!user ? (
-        <div className="mb-6 flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.02] px-4 py-4">
+        <div className="mb-6 flex items-center gap-3 rounded-xl border border-white/10 bg-surface px-4 py-4">
           <MessageCircle className="w-5 h-5 text-gray-500 shrink-0" />
           <p className="text-sm text-gray-400">
             <Link to="/login" className="text-primary-light hover:underline font-medium">Log in</Link> to join the discussion.
@@ -549,18 +549,18 @@ export default function CommentSection({ animeId, episode, animeTitle, animeCove
               </div>
               <div className="flex gap-2 items-center">
                 <input ref={inputRef} type="text" value={text} onChange={(e) => setText(e.target.value)} placeholder="Write a comment..." maxLength={500}
-                  className="flex-1 px-4 py-2.5 bg-white/5 border border-white/10 rounded-xl text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary/50" />
+                  className="flex-1 px-4 py-2.5 bg-[#0f172a] border border-white/10 rounded-lg text-sm text-white placeholder-gray-500 focus:outline-none focus:border-primary-light/50 focus:ring-2 focus:ring-primary-light/40" />
                 <div className="relative">
-                  <button type="button" onClick={() => setShowEmoji(!showEmoji)} className={`p-2.5 rounded-xl transition-colors ${showEmoji ? 'bg-primary/20 text-primary-light' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Emoji">
+                  <button type="button" onClick={() => setShowEmoji(!showEmoji)} className={`p-2.5 rounded-lg transition-colors ${showEmoji ? 'bg-primary/20 text-primary-light' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Emoji">
                     <SmilePlus className="w-5 h-5" />
                   </button>
                   {showEmoji && <EmojiPicker onSelect={insertEmoji} onClose={() => setShowEmoji(false)} />}
                 </div>
-                <button type="button" onClick={() => setContainsSpoiler(!containsSpoiler)} className={`p-2.5 rounded-xl transition-colors ${containsSpoiler ? 'bg-yellow-500/20 text-yellow-400' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Contains spoilers">
+                <button type="button" onClick={() => setContainsSpoiler(!containsSpoiler)} className={`p-2.5 rounded-lg transition-colors ${containsSpoiler ? 'bg-yellow-500/20 text-yellow-400' : 'text-gray-400 hover:text-white hover:bg-white/5'}`} title="Contains spoilers">
                   <AlertTriangle className="w-5 h-5" />
                 </button>
                 <button type="submit" disabled={sending || text.trim().length < 2}
-                  className="px-4 py-2.5 bg-primary hover:bg-primary-dark disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-xl transition-colors flex items-center gap-2">
+                  className="px-4 py-2.5 bg-primary-light hover:bg-[#7dd3fc] disabled:opacity-40 disabled:cursor-not-allowed text-[#04121f] rounded-lg transition-colors flex items-center gap-2">
                   {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                 </button>
               </div>
