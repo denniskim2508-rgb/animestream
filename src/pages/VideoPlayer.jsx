@@ -1026,7 +1026,7 @@ export default function VideoPlayer() {
                     <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-primary/20 flex items-center justify-center">
                       <Check className="w-8 h-8 text-primary" />
                     </div>
-                    <h2 className="text-2xl font-bold text-white mb-2">Season Complete</h2>
+                    <h2 className="font-display text-2xl font-bold tracking-tight text-white mb-2">Season Complete</h2>
                     <p className="text-gray-400 mb-6 max-w-sm">
                       You've reached the end of {anime?.title || 'this series'}. Check back for new episodes!
                     </p>
@@ -1104,7 +1104,7 @@ export default function VideoPlayer() {
                 to={`/manga/${linkedManga.mangaId}`}
                 className="block group"
               >
-                <div className="bg-[#161B2E] rounded-2xl border border-white/[0.08] shadow-xl shadow-black/30 overflow-hidden hover:border-purple-500/30 transition-all duration-300">
+                <div className="bg-[#0f172a] rounded-xl border border-white/[0.08] shadow-xl shadow-black/30 overflow-hidden hover:border-primary-light/40 transition-colors duration-300">
                   <div className="flex flex-col md:flex-row items-stretch">
                     <div className="w-full md:w-24 shrink-0">
                       <div className="aspect-[3/4] md:aspect-auto md:h-full">
@@ -1126,11 +1126,11 @@ export default function VideoPlayer() {
                       <div className="flex items-center gap-4 text-xs text-gray-500">
                         <span>Last Anime Episode: <span className="text-white font-medium">{totalEpisodes}</span></span>
                         {linkedManga.latestChapter && (
-                          <span>Continue from Manga Chapter: <span className="text-purple-400 font-medium">#{linkedManga.latestChapter}</span></span>
+                          <span>Continue from Manga Chapter: <span className="text-primary-light font-medium">#{linkedManga.latestChapter}</span></span>
                         )}
                       </div>
                       <div className="flex items-center gap-2 pt-1">
-                        <span className="inline-flex items-center gap-1.5 px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold rounded-xl transition-all active:scale-95 shadow-lg shadow-purple-600/25">
+                        <span className="inline-flex items-center gap-1.5 px-4 py-2 bg-primary-light hover:bg-[#7dd3fc] text-[#04121f] text-xs font-semibold rounded-lg transition-colors active:scale-[0.98]">
                           <BookOpen className="w-3.5 h-3.5" /> Continue Reading
                         </span>
                       </div>
@@ -1195,7 +1195,7 @@ export default function VideoPlayer() {
               <ChevronLeft className="w-5 h-5 text-white" />
             </Link>
             <div className="flex-1 min-w-0">
-              <h1 className="text-lg sm:text-xl font-bold text-white truncate">{anime?.title || 'Loading...'}</h1>
+              <h1 className="font-display text-lg sm:text-xl font-bold tracking-tight text-white truncate">{anime?.title || 'Loading...'}</h1>
               <p className="text-sm text-gray-400">
                 Episode {currentEp} of {totalEpisodes || '?'}
                 {activeProvider && (

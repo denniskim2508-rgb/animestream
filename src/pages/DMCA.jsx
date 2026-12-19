@@ -8,7 +8,7 @@ export default function DMCA() {
         <Link to="/home" className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors">
           <ArrowLeft className="w-5 h-5 text-white" />
         </Link>
-        <h1 className="text-2xl font-bold text-white flex items-center gap-2">
+        <h1 className="font-display text-2xl font-extrabold tracking-tight text-white flex items-center gap-2">
           <Copyright className="w-6 h-6 text-primary" /> DMCA Copyright Policy
         </h1>
       </div>
@@ -17,7 +17,7 @@ export default function DMCA() {
 
       <div className="space-y-8 text-gray-300 text-sm leading-relaxed">
         <section>
-          <h2 className="text-lg font-semibold text-white mb-3">1. Introduction</h2>
+          <h2 className="font-display text-lg font-semibold tracking-tight text-white mb-3">1. Introduction</h2>
           <p>
             Kaisen X Anime ("we", "our", or "the Platform") respects the intellectual property rights
             of copyright owners and expects users of our platform to do the same. If you believe that
@@ -27,7 +27,7 @@ export default function DMCA() {
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold text-white mb-3">2. Copyright Infringement Notice</h2>
+          <h2 className="font-display text-lg font-semibold tracking-tight text-white mb-3">2. Copyright Infringement Notice</h2>
           <p className="mb-2">
             If you are a copyright owner, or are authorized to act on behalf of one, please provide
             the following information:
@@ -51,7 +51,7 @@ export default function DMCA() {
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold text-white mb-3">3. How to Submit a DMCA Notice</h2>
+          <h2 className="font-display text-lg font-semibold tracking-tight text-white mb-3">3. How to Submit a DMCA Notice</h2>
           <p className="mb-2">Please send your notice to:</p>
           <div className="bg-white/5 rounded-xl p-4 border border-white/10">
             <p className="text-white font-medium">Copyright Agent</p>
@@ -61,7 +61,7 @@ export default function DMCA() {
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold text-white mb-3">4. Our Response</h2>
+          <h2 className="font-display text-lg font-semibold tracking-tight text-white mb-3">4. Our Response</h2>
           <p className="mb-2">Upon receiving a valid copyright complaint, we may:</p>
           <ul className="list-disc list-inside space-y-1 ml-2 text-gray-400">
             <li>Investigate the reported content.</li>
@@ -72,7 +72,7 @@ export default function DMCA() {
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold text-white mb-3">5. Counter-Notification</h2>
+          <h2 className="font-display text-lg font-semibold tracking-tight text-white mb-3">5. Counter-Notification</h2>
           <p className="mb-2">
             If you believe that material removed due to a DMCA complaint was removed by mistake or
             misidentification, you may submit a counter-notification containing:
@@ -95,7 +95,7 @@ export default function DMCA() {
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold text-white mb-3">6. Repeat Infringers</h2>
+          <h2 className="font-display text-lg font-semibold tracking-tight text-white mb-3">6. Repeat Infringers</h2>
           <p>
             Users who repeatedly infringe copyright may have their accounts suspended or permanently
             terminated.
@@ -103,7 +103,7 @@ export default function DMCA() {
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold text-white mb-3">7. Third-Party Content</h2>
+          <h2 className="font-display text-lg font-semibold tracking-tight text-white mb-3">7. Third-Party Content</h2>
           <p>
             Kaisen X Anime may display metadata, artwork, descriptions, trailers, or other
             information obtained from third-party providers and APIs. All trademarks, logos, artwork,
@@ -112,7 +112,7 @@ export default function DMCA() {
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold text-white mb-3">8. Good Faith Requirement</h2>
+          <h2 className="font-display text-lg font-semibold tracking-tight text-white mb-3">8. Good Faith Requirement</h2>
           <p>
             Submitting false or misleading copyright claims may have legal consequences. Please ensure
             that any notice submitted is accurate and made in good faith.
@@ -120,7 +120,7 @@ export default function DMCA() {
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold text-white mb-3">9. Contact</h2>
+          <h2 className="font-display text-lg font-semibold tracking-tight text-white mb-3">9. Contact</h2>
           <p className="mb-2">For copyright-related questions, please contact:</p>
           <div className="bg-white/5 rounded-xl p-4 border border-white/10">
             <p className="text-white font-medium">Copyright Agent</p>

@@ -3,14 +3,14 @@ import { ArrowRight } from 'lucide-react'
 
 export default function About() {
   return (
-    <div className="min-h-screen bg-[#0b0710]">
+    <div className="min-h-screen bg-gray-950">
       <section className="max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-10 items-center px-4 sm:px-6 lg:px-8 py-20">
         <div>
-          <h1 className="text-5xl sm:text-6xl font-extrabold tracking-tight text-white">
+          <h1 className="font-display text-5xl sm:text-6xl font-extrabold tracking-tight text-white">
             ABOUT US
           </h1>
-          <div className="w-[70px] h-1 bg-primary rounded-full mt-5 mb-5" />
-          <h2 className="text-2xl font-medium text-primary mb-5">
+          <div className="w-[70px] h-1 bg-primary-light rounded-full mt-5 mb-5" />
+          <h2 className="font-display text-2xl font-medium text-primary-light mb-5">
             A Better Place to Watch Anime
           </h2>
           <p className="text-gray-400 leading-relaxed mb-4 max-w-[520px] text-[15.5px]">
@@ -21,7 +21,7 @@ export default function About() {
           </p>
           <Link
             to="/home"
-            className="inline-flex items-center gap-2.5 px-7 py-3.5 bg-gradient-to-r from-primary to-purple-700 rounded-full font-semibold text-white hover:brightness-110 transition"
+            className="inline-flex items-center gap-2.5 px-7 py-3.5 bg-primary-light hover:bg-[#7dd3fc] rounded-lg font-display font-bold text-[#04121f] transition-colors"
           >
             Explore Anime <ArrowRight className="w-4 h-4" />
           </Link>

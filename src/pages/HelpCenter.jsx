@@ -35,7 +35,7 @@ export default function HelpCenter() {
         <Link to="/home" className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors">
           <ArrowLeft className="w-5 h-5 text-white" />
         </Link>
-        <h1 className="text-2xl font-bold text-white flex items-center gap-2">
+        <h1 className="font-display text-2xl font-extrabold tracking-tight text-white flex items-center gap-2">
           <HelpCircle className="w-6 h-6 text-primary" /> Help Center
         </h1>
       </div>

@@ -10,7 +10,7 @@ function MangaCard({ manga }) {
       <div className="aspect-[3/4] rounded-xl overflow-hidden relative bg-gray-900">
         {manga.coverImage ? (
           <img src={manga.coverImage} alt={manga.title} className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-            onError={(e) => { e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(manga.title?.slice(0, 2) || '?')}&background=7c3aed&color=fff&size=200` }}
+            onError={(e) => { e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(manga.title?.slice(0, 2) || '?')}&background=0d7fb5&color=fff&size=200` }}
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center bg-gray-800"><BookOpen className="w-8 h-8 text-gray-600" /></div>
@@ -87,8 +87,8 @@ export default function MangaSearch() {
         </form>
 
         {query && <p className="text-sm text-gray-400 mb-4">Results for "{query}"</p>}
-        {sort === 'trending' && <h1 className="text-lg font-bold text-white mb-4">Trending Manga</h1>}
-        {sort === 'latest' && <h1 className="text-lg font-bold text-white mb-4">Latest Updates</h1>}
+        {sort === 'trending' && <h1 className="font-display text-lg font-bold tracking-tight text-white mb-4">Trending Manga</h1>}
+        {sort === 'latest' && <h1 className="font-display text-lg font-bold tracking-tight text-white mb-4">Latest Updates</h1>}
 
         {loading ? (
           <div className="flex items-center justify-center py-20"><Loader2 className="w-8 h-8 text-primary animate-spin" /></div>

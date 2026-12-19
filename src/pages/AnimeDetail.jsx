@@ -470,10 +470,10 @@ export default function AnimeDetail() {
                   </div>
                   <div className="flex-1 p-4 md:p-6 flex flex-col justify-between gap-3">
                     <div>
-                      <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-purple-500/20 text-purple-400 border border-purple-500/30 mb-2">
+                      <span className="inline-block px-2 py-0.5 rounded-[3px] text-[10px] font-bold uppercase tracking-wider bg-accent/15 text-accent-light border border-accent/35 mb-2">
                         Manga Adaptation
                       </span>
-                      <h3 className="text-lg font-bold text-white group-hover:text-primary-light transition-colors">
+                      <h3 className="font-display text-lg font-bold text-white group-hover:text-primary-light transition-colors">
                         {linkedManga.title}
                       </h3>
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs text-gray-400">
@@ -501,7 +501,7 @@ export default function AnimeDetail() {
                       )}
                     </div>
                     <div className="flex items-center gap-2 pt-1">
-                      <span className="inline-flex items-center gap-2 px-5 py-2.5 bg-purple-600 hover:bg-purple-500 text-white text-sm font-semibold rounded-xl transition-all active:scale-95 shadow-lg shadow-purple-600/25">
+                      <span className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary-light hover:bg-[#7dd3fc] text-[#04121f] text-sm font-display font-bold rounded-lg transition-colors active:scale-[0.98]">
                         <BookOpen className="w-4 h-4" />
                         Read from Chapter 1
                         <ChevronRight className="w-4 h-4" />

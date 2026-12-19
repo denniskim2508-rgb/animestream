@@ -200,18 +200,18 @@ export default function MangaDetail() {
               <img
                 src={manga.coverImage}
                 alt={manga.title}
-                className="w-36 md:w-56 rounded-xl shadow-2xl shadow-black/50"
-                onError={(e) => { e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(manga.title?.slice(0, 2) || '?')}&background=7c3aed&color=fff&size=200` }}
+                className="w-36 md:w-56 rounded-lg ring-1 ring-white/15 shadow-2xl shadow-black/50"
+                onError={(e) => { e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(manga.title?.slice(0, 2) || '?')}&background=0d7fb5&color=fff&size=200` }}
               />
             ) : (
-              <div className="w-36 md:w-56 aspect-[3/4] rounded-xl bg-gray-800 flex items-center justify-center">
+              <div className="w-36 md:w-56 aspect-[3/4] rounded-lg bg-gray-800 flex items-center justify-center">
                 <BookOpen className="w-12 h-12 text-gray-600" />
               </div>
             )}
           </div>
 
           <div className="flex-1 min-w-0 pt-2">
-            <h1 className="text-2xl md:text-4xl font-bold text-white mb-3">{manga.title}</h1>
+            <h1 className="font-display text-2xl md:text-4xl font-extrabold tracking-tight text-white mb-3">{manga.title}</h1>
 
             <div className="flex flex-wrap items-center gap-3 text-sm text-gray-400 mb-4">
               {manga.author && (
@@ -319,7 +319,7 @@ export default function MangaDetail() {
         )}
 
         <div className="mt-8">
-          <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
+          <h2 className="font-display text-lg font-bold tracking-tight text-white mb-4 flex items-center gap-2">
             <BookOpen className="w-5 h-5 text-primary-light" /> Chapters {chaptersTotal > 0 && `(${chaptersTotal})`}
           </h2>
 
@@ -377,7 +377,7 @@ export default function MangaDetail() {
             <section className="mt-10 animate-[fadeSlideUp_300ms_ease-out]">
               <div className="flex items-center gap-2 mb-4">
                 <Tv className="w-5 h-5 text-primary-light" />
-                <h2 className="text-lg font-bold text-white">Watch the Anime</h2>
+                <h2 className="font-display text-lg font-bold tracking-tight text-white">Watch the Anime</h2>
               </div>
               <Link
                 to={`/anime/${linkedAnime.anilistId}`}

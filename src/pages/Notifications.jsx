@@ -38,7 +38,7 @@ export default function Notifications() {
           <ArrowLeft className="w-5 h-5 text-white" />
         </Link>
         <div className="flex-1">
-          <h1 className="text-2xl font-bold text-white flex items-center gap-2">
+          <h1 className="font-display text-2xl font-extrabold tracking-tight text-white flex items-center gap-2">
             <Bell className="w-6 h-6 text-primary" />
             Notifications
             {unreadCount > 0 && (

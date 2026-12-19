@@ -4,7 +4,7 @@ import { db } from '../firebase'
 import { useAuth } from '../context/AuthContext'
 import { BADGES } from '../data/badges'
 import { FALLBACK_AVATAR } from '../data/avatars'
-import { MessageCircle, ThumbsUp, Reply, EyeOff, ChevronLeft, ChevronRight } from 'lucide-react'
+import { ThumbsUp, Reply, EyeOff, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 
 const PLACEHOLDER_AVATAR = FALLBACK_AVATAR
@@ -138,8 +138,9 @@ export default function CommunityComments() {
   return (
     <section className="relative group/section">
       <div className="flex flex-wrap items-center justify-between gap-y-3 mb-4 px-4 sm:px-6 lg:px-8 2xl:px-12">
-        <h2 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
-          <MessageCircle className="w-5 h-5 text-primary-light" /> Community Comments
+        <h2 className="flex items-center gap-2.5 font-display text-lg sm:text-xl font-bold tracking-tight text-white">
+          <span aria-hidden="true" className="w-[3px] h-5 rounded-full bg-primary-light" />
+          Community Comments
         </h2>
         <div className="flex flex-wrap items-center gap-2 sm:gap-3 max-w-full">
           <div className="flex items-center gap-1 bg-white/5 rounded-lg p-0.5">

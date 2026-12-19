@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Search as SearchIcon, X, TrendingUp } from 'lucide-react'
+import { Search as SearchIcon, X } from 'lucide-react'
 import { searchAnime, fetchTrendingAnime } from '../api/anilist'
 import { getAllGenres } from '../data/mockData'
 import AnimeCard from '../components/ui/AnimeCard'
@@ -114,9 +114,9 @@ export default function SearchPage() {
         <div>
           {trending.length > 0 && (
             <>
-              <div className="flex items-center gap-2 mb-6">
-                <TrendingUp className="w-5 h-5 text-primary-light" />
-                <h2 className="text-lg font-semibold text-white">Trending Anime</h2>
+              <div className="flex items-center gap-2.5 mb-6">
+                <span aria-hidden="true" className="w-[3px] h-5 rounded-full bg-primary-light" />
+                <h2 className="font-display text-lg font-bold tracking-tight text-white">Trending Anime</h2>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 mb-12">
                 {trending.map((anime) => (
@@ -126,7 +126,10 @@ export default function SearchPage() {
             </>
           )}
 
-          <h2 className="text-lg font-semibold text-white mb-4">Browse Genres</h2>
+          <h2 className="flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-white mb-4">
+            <span aria-hidden="true" className="w-[3px] h-5 rounded-full bg-primary-light" />
+            Browse Genres
+          </h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
             {genres.map((genre) => (
               <Link

@@ -104,12 +104,12 @@ export default function Settings() {
         <Link to="/home" className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors">
           <ArrowLeft className="w-5 h-5 text-white" />
         </Link>
-        <h1 className="text-2xl font-bold text-white">Settings</h1>
+        <h1 className="font-display text-2xl font-extrabold tracking-tight text-white">Settings</h1>
       </div>
 
       <div className="space-y-6">
         <section className="bg-surface rounded-2xl border border-white/5 p-6">
-          <h2 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+          <h2 className="font-display text-lg font-semibold tracking-tight text-white mb-4 flex items-center gap-2">
             <User className="w-5 h-5 text-primary" /> Account
           </h2>
           <div className="space-y-4">
@@ -158,7 +158,7 @@ export default function Settings() {
         </section>
 
         <section className="bg-surface rounded-2xl border border-white/5 p-6">
-          <h2 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+          <h2 className="font-display text-lg font-semibold tracking-tight text-white mb-4 flex items-center gap-2">
             <Palette className="w-5 h-5 text-primary" /> Appearance
           </h2>
           <div className="space-y-5">
@@ -262,7 +262,7 @@ export default function Settings() {
         </section>
 
         <section className="bg-surface rounded-2xl border border-white/5 p-6">
-          <h2 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+          <h2 className="font-display text-lg font-semibold tracking-tight text-white mb-4 flex items-center gap-2">
             <Globe className="w-5 h-5 text-primary" /> Language
           </h2>
           <p className="text-xs text-gray-500 mb-3">This feature is currently in development.</p>
@@ -285,7 +285,7 @@ export default function Settings() {
 
         {!installed && (
           <section className="bg-surface rounded-2xl border border-white/5 p-6">
-            <h2 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+            <h2 className="font-display text-lg font-semibold tracking-tight text-white mb-4 flex items-center gap-2">
               <Download className="w-5 h-5 text-primary" /> Install App
             </h2>
             <p className="text-sm text-gray-400 mb-4">
@@ -310,7 +310,7 @@ export default function Settings() {
         )}
 
         <section className="bg-surface rounded-2xl border border-white/5 p-6">
-          <h2 className="text-lg font-semibold text-white mb-2 flex items-center gap-2">
+          <h2 className="font-display text-lg font-semibold tracking-tight text-white mb-2 flex items-center gap-2">
             <Monitor className="w-5 h-5 text-primary" /> About
           </h2>
           <div className="space-y-2 text-sm text-gray-400">

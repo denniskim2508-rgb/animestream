@@ -149,7 +149,7 @@ export default function MangaHome() {
                         src={entry.coverImage}
                         alt={entry.title || 'Manga cover'}
                         className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                        onError={(e) => { e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent((entry.title || '?').slice(0, 2))}&background=7c3aed&color=fff&size=200` }}
+                        onError={(e) => { e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent((entry.title || '?').slice(0, 2))}&background=0d7fb5&color=fff&size=200` }}
                       />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center bg-gray-800">

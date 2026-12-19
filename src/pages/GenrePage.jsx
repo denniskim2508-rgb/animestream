@@ -48,7 +48,10 @@ export default function GenrePage() {
   return (
     <div className="min-h-screen bg-gray-950 pt-24 pb-16 px-4 sm:px-6 lg:px-8 max-w-[1440px] mx-auto">
       <div className="mb-8">
-        <h1 className="text-3xl sm:text-4xl font-black text-white">{genreName}</h1>
+        <h1 className="flex items-center gap-3 font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+          <span aria-hidden="true" className="w-1 h-8 rounded-full bg-primary-light" />
+          {genreName}
+        </h1>
         {!loading && <p className="text-gray-400 text-sm mt-1">{anime.length} anime</p>}
       </div>
 
@@ -56,7 +59,7 @@ export default function GenrePage() {
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
           {Array.from({ length: 10 }).map((_, i) => (
             <div key={i}>
-              <div className="aspect-[3/4] rounded-xl skeleton" />
+              <div className="aspect-[3/4] rounded-lg skeleton" />
               <div className="mt-2 space-y-2">
                 <div className="h-4 rounded skeleton w-3/4" />
                 <div className="h-3 rounded skeleton w-1/2" />
