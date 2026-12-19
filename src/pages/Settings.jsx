@@ -108,7 +108,7 @@ export default function Settings() {
       </div>
 
       <div className="space-y-6">
-        <section className="bg-surface rounded-2xl border border-white/5 p-6">
+        <section className="bg-surface rounded-xl border border-white/5 p-6">
           <h2 className="font-display text-lg font-semibold tracking-tight text-white mb-4 flex items-center gap-2">
             <User className="w-5 h-5 text-primary" /> Account
           </h2>
@@ -157,7 +157,7 @@ export default function Settings() {
           </div>
         </section>
 
-        <section className="bg-surface rounded-2xl border border-white/5 p-6">
+        <section className="bg-surface rounded-xl border border-white/5 p-6">
           <h2 className="font-display text-lg font-semibold tracking-tight text-white mb-4 flex items-center gap-2">
             <Palette className="w-5 h-5 text-primary" /> Appearance
           </h2>
@@ -261,7 +261,7 @@ export default function Settings() {
           </div>
         </section>
 
-        <section className="bg-surface rounded-2xl border border-white/5 p-6">
+        <section className="bg-surface rounded-xl border border-white/5 p-6">
           <h2 className="font-display text-lg font-semibold tracking-tight text-white mb-4 flex items-center gap-2">
             <Globe className="w-5 h-5 text-primary" /> Language
           </h2>
@@ -284,7 +284,7 @@ export default function Settings() {
         </section>
 
         {!installed && (
-          <section className="bg-surface rounded-2xl border border-white/5 p-6">
+          <section className="bg-surface rounded-xl border border-white/5 p-6">
             <h2 className="font-display text-lg font-semibold tracking-tight text-white mb-4 flex items-center gap-2">
               <Download className="w-5 h-5 text-primary" /> Install App
             </h2>
@@ -309,7 +309,7 @@ export default function Settings() {
           </section>
         )}
 
-        <section className="bg-surface rounded-2xl border border-white/5 p-6">
+        <section className="bg-surface rounded-xl border border-white/5 p-6">
           <h2 className="font-display text-lg font-semibold tracking-tight text-white mb-2 flex items-center gap-2">
             <Monitor className="w-5 h-5 text-primary" /> About
           </h2>

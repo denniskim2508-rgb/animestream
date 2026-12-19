@@ -544,7 +544,7 @@ export default function MangaReader() {
         <div className="fixed top-14 left-0 right-0 z-40 px-4 animate-[fadeSlideUp_300ms_ease-out]">
           <div className="max-w-3xl mx-auto">
             <Link to={`/anime/${linkedAnime.anilistId}`} className="block group">
-              <div className="bg-[#161B2E]/95 backdrop-blur-xl rounded-xl border border-white/[0.08] px-4 py-3 hover:border-primary/30 transition-all duration-300 shadow-xl shadow-black/30">
+              <div className="bg-[#0f172a]/95 backdrop-blur-xl rounded-xl border border-white/[0.08] px-4 py-3 hover:border-primary-light/40 transition-colors duration-300 shadow-xl shadow-black/30">
                 <div className="flex items-center gap-3">
                   <span className="text-lg">🎬</span>
                   <div className="flex-1 min-w-0">

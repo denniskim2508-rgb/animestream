@@ -95,7 +95,7 @@ function ProviderCard({ p }) {
   const rate = successRateOf(p)
 
   return (
-    <div className={`p-5 rounded-2xl border bg-white/[0.03] ${meta.ring} transition-colors`}>
+    <div className={`p-5 rounded-xl border bg-white/[0.03] ${meta.ring} transition-colors`}>
       <div className="flex items-center gap-3 mb-4">
         <div className={`shrink-0 w-11 h-11 rounded-xl ${meta.bg} flex items-center justify-center`}>
           <Icon className={`w-6 h-6 ${meta.color}`} />
@@ -210,7 +210,7 @@ export default function AdminProviders() {
   if (!isAdmin) {
     return (
       <div className="min-h-screen bg-gray-950 pt-24 pb-16 px-4 sm:px-6 lg:px-8 max-w-[720px] mx-auto">
-        <div className="p-8 rounded-2xl border border-white/10 bg-white/[0.03] text-center">
+        <div className="p-8 rounded-xl border border-white/10 bg-white/[0.03] text-center">
           <div className="w-16 h-16 rounded-full bg-red-500/10 flex items-center justify-center mx-auto mb-4">
             <ShieldAlert className="w-8 h-8 text-red-400" />
           </div>

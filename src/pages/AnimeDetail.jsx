@@ -451,7 +451,7 @@ export default function AnimeDetail() {
               to={`/manga/${linkedManga.mangaId}`}
               className="block group"
             >
-              <div className="bg-[#161B2E] rounded-2xl border border-white/[0.08] shadow-xl shadow-black/30 overflow-hidden hover:border-primary/30 transition-all duration-300">
+              <div className="bg-[#0f172a] rounded-xl border border-white/[0.08] shadow-xl shadow-black/30 overflow-hidden hover:border-primary-light/40 transition-colors duration-300">
                 <div className="flex flex-col md:flex-row items-stretch">
                   <div className="w-full md:w-32 shrink-0">
                     <div className="aspect-[3/4] md:aspect-auto md:h-full">

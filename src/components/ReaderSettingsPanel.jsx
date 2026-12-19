@@ -96,7 +96,7 @@ export default function ReaderSettingsPanel({ open, onClose, settings, onChange,
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
         style={dragging ? { transform: `translateY(${dragY}px)` } : undefined}
-        className={`relative z-10 w-full md:max-w-lg lg:w-[380px] lg:max-w-none md:rounded-2xl lg:rounded-none rounded-t-2xl h-[85dvh] md:h-auto md:max-h-[85vh] lg:h-full lg:max-h-none bg-surface border-t md:border border-white/10 lg:border-y-0 lg:border-r-0 shadow-2xl shadow-black/60 flex flex-col overflow-hidden ${
+        className={`relative z-10 w-full md:max-w-lg lg:w-[380px] lg:max-w-none md:rounded-xl lg:rounded-none rounded-t-xl h-[85dvh] md:h-auto md:max-h-[85vh] lg:h-full lg:max-h-none bg-surface border-t md:border border-white/10 lg:border-y-0 lg:border-r-0 shadow-2xl shadow-black/60 flex flex-col overflow-hidden ${
           dragging ? '' : 'transition-transform duration-200 ease-out'
         } animate-[readerSheetIn_280ms_cubic-bezier(0.16,1,0.3,1)] md:animate-[readerFadeUp_240ms_ease-out] lg:animate-[readerSideIn_280ms_cubic-bezier(0.16,1,0.3,1)]`}
       >

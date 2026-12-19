@@ -125,19 +125,19 @@ export default function Profile() {
 
   return (
     <div className="min-h-screen bg-gray-950 pt-24 pb-16 px-4 sm:px-6 lg:px-8 max-w-[1440px] mx-auto">
-      <div className="bg-gradient-to-r from-primary/10 to-accent/10 rounded-2xl border border-white/5 p-6 sm:p-8 mb-10">
+      <div className="bg-gradient-to-r from-primary/10 to-accent/10 rounded-xl border border-white/5 p-6 sm:p-8 mb-10">
         <div className="flex flex-col sm:flex-row items-center gap-6">
           <div className="relative group cursor-pointer" onClick={() => setShowAvatarPicker(true)}>
             <img
               src={user.avatar}
               alt={user.name}
-              className="w-24 h-24 rounded-2xl object-cover ring-4 ring-primary/30"
+              className="w-24 h-24 rounded-xl object-cover ring-2 ring-primary-light/40"
               onError={(e) => { e.target.src = FALLBACK_AVATAR }}
             />
             <div className="absolute -bottom-2 -right-2 w-8 h-8 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center">
               <Crown className="w-4 h-4 text-white" />
             </div>
-            <div className="absolute inset-0 rounded-2xl bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+            <div className="absolute inset-0 rounded-xl bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
               <span className="text-xs font-semibold text-white">Change</span>
             </div>
           </div>
@@ -293,7 +293,7 @@ export default function Profile() {
       {showAvatarPicker && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setShowAvatarPicker(false)} />
-          <div className="relative bg-gray-900 border border-white/10 rounded-2xl w-full max-w-2xl max-h-[80vh] overflow-hidden">
+          <div className="relative bg-[#0f172a] border border-white/10 rounded-xl w-full max-w-2xl max-h-[80vh] overflow-hidden">
             <div className="flex items-center justify-between p-5 border-b border-white/10">
               <h3 className="text-lg font-bold text-white">Choose Your Avatar</h3>
               <button

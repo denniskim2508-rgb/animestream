@@ -920,7 +920,7 @@ export default function VideoPlayer() {
               </div>
 
               {showSettings && (
-                <div className="absolute bottom-16 right-2 w-64 bg-gray-900/95 backdrop-blur-xl rounded-2xl border border-white/10 shadow-2xl z-30 overflow-hidden">
+                <div className="absolute bottom-16 right-2 w-64 bg-[#0f172a]/95 backdrop-blur-xl rounded-xl border border-white/10 shadow-2xl z-30 overflow-hidden">
                   <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between">
                     <h3 className="text-sm font-semibold text-white">Settings</h3>
                     <button

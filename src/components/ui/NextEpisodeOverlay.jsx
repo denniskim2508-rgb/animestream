@@ -52,7 +52,7 @@ export default function NextEpisodeOverlay({
           : 'opacity-0 translate-y-4 pointer-events-none'
       }`}
     >
-      <div className="rounded-2xl overflow-hidden border border-white/10 bg-gray-900/90 backdrop-blur-xl shadow-2xl shadow-black/60">
+      <div className="rounded-xl overflow-hidden border border-white/10 bg-[#0f172a]/95 backdrop-blur-xl shadow-2xl shadow-black/60">
         <div className="relative px-5 pt-4 pb-4">
           <button
             onClick={onCancel}

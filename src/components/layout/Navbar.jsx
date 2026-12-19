@@ -337,7 +337,7 @@ export default function Navbar() {
       {importOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={() => setImportOpen(false)}>
           <div
-            className="w-full max-w-md mx-4 p-6 rounded-2xl border border-white/10"
+            className="w-full max-w-md mx-4 p-6 rounded-xl border border-white/10"
             style={{ background: '#0f172a', boxShadow: '0 20px 60px rgba(0,0,0,.5)' }}
             onClick={(e) => e.stopPropagation()}
           >

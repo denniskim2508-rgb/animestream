@@ -41,7 +41,7 @@ export default function HelpCenter() {
       </div>
 
       <div className="space-y-8">
-        <section className="bg-surface rounded-2xl border border-white/5 p-6">
+        <section className="bg-surface rounded-xl border border-white/5 p-6">
           <h2 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
             <MessageSquare className="w-5 h-5 text-primary" /> Frequently Asked Questions
           </h2>
@@ -55,7 +55,7 @@ export default function HelpCenter() {
           </div>
         </section>
 
-        <section className="bg-surface rounded-2xl border border-white/5 p-6">
+        <section className="bg-surface rounded-xl border border-white/5 p-6">
           <h2 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
             <Mail className="w-5 h-5 text-primary" /> Contact Us
           </h2>

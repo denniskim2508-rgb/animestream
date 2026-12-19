@@ -60,7 +60,7 @@ export default function SearchPage() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search for anime titles..."
             autoFocus
-            className="w-full pl-14 pr-12 py-4 bg-surface border border-white/10 rounded-2xl text-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 transition-all"
+            className="w-full pl-14 pr-12 py-4 bg-surface border border-white/10 rounded-xl text-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary-light/50 focus:border-primary-light/50 transition-all"
           />
           {query && (
             <button
