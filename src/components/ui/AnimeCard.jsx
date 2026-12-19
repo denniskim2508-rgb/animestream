@@ -41,7 +41,7 @@ export default function AnimeCard({ anime, size = 'normal' }) {
     if (e.currentTarget.dataset.fallback) return
     e.currentTarget.dataset.fallback = '1'
     const initials = encodeURIComponent((anime.title || '?').slice(0, 2))
-    e.currentTarget.src = `https://ui-avatars.com/api/?name=${initials}&background=7c3aed&color=fff&size=300`
+    e.currentTarget.src = `https://ui-avatars.com/api/?name=${initials}&background=0d7fb5&color=fff&size=300`
     setImageLoaded(true)
   }
 
@@ -78,8 +78,8 @@ export default function AnimeCard({ anime, size = 'normal' }) {
   return (
     <div className={`${sizeClasses[size]} shrink-0 group relative`}>
       <Link to={`/anime/${anime.id}`} className="block">
-        <div className="aspect-[3/4] rounded-xl overflow-hidden relative anime-card-hover">
-          {!imageLoaded && <div className="absolute inset-0 skeleton rounded-xl" />}
+        <div className="aspect-[3/4] rounded-lg overflow-hidden relative anime-card-hover">
+          {!imageLoaded && <div className="absolute inset-0 skeleton rounded-lg" />}
           <img
             src={anime.coverImage}
             loading="lazy"
@@ -92,14 +92,14 @@ export default function AnimeCard({ anime, size = 'normal' }) {
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
           <div className="absolute top-2 right-2">
-            <span className="px-2 py-0.5 rounded-md bg-black/60 text-[10px] font-bold uppercase tracking-wider backdrop-blur-sm">
+            <span className="px-2 py-0.5 rounded-[3px] bg-black/65 text-[10px] font-bold uppercase tracking-wider text-white/90 backdrop-blur-sm">
               {statusLabel}
             </span>
           </div>
 
           {airingLabel && (
             <div className="absolute top-2 left-2">
-              <span className="px-2 py-0.5 rounded-md bg-primary/80 text-[10px] font-bold text-white backdrop-blur-sm">
+              <span className="px-2 py-0.5 rounded-[3px] bg-primary-light/90 text-[10px] font-bold text-[#04121f] backdrop-blur-sm">
                 {airingLabel}
               </span>
             </div>
@@ -107,7 +107,7 @@ export default function AnimeCard({ anime, size = 'normal' }) {
         </div>
 
         <div className="mt-2 px-1">
-          <h3 className="text-sm font-semibold text-white truncate group-hover:text-primary-light transition-colors">
+          <h3 className="font-display text-[15px] font-semibold text-white/95 truncate group-hover:text-primary-light transition-colors">
             {anime.title}
           </h3>
           <div className="flex items-center gap-2 mt-1">
@@ -163,7 +163,7 @@ export default function AnimeCard({ anime, size = 'normal' }) {
       {statusOpen && (
         <div
           ref={menuRef}
-          className="absolute z-40 left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[152px] rounded-xl border border-white/10 bg-[#12121a]/95 backdrop-blur-md shadow-xl shadow-black/60 p-1.5"
+          className="absolute z-40 left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[152px] rounded-lg border border-white/10 bg-[#0f172a]/95 backdrop-blur-md shadow-xl shadow-black/60 p-1.5"
         >
           <p className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-gray-500">Watchlist</p>
           {WATCH_STATUSES.map((s) => {

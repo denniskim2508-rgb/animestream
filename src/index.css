@@ -1,23 +1,29 @@
 @import "tailwindcss";
 
+/* Kaisen identity: deep navy base, Limitless cyan for light and focus,
+   indigo as the quiet second color, cursed red kept for danger only.
+   primary is the action blue: readable with white text AND on dark ground. */
 @theme {
-  --color-primary: #7c3aed;
-  --color-primary-light: #a78bfa;
-  --color-primary-dark: #5b21b6;
-  --color-accent: #06b6d4;
-  --color-accent-light: #22d3ee;
+  --color-primary: #0d7fb5;
+  --color-primary-light: #38bdf8;
+  --color-primary-dark: #09668f;
+  --color-accent: #818cf8;
+  --color-accent-light: #a5b4fc;
   --color-anime-red: #ef4444;
   --color-anime-orange: #f97316;
   --color-anime-pink: #ec4899;
-  --color-surface: #111827;
-  --color-surface-light: #1f2937;
-  --color-surface-lighter: #374151;
+  --color-surface: #0f172a;
+  --color-surface-light: #1b2740;
+  --color-surface-lighter: #2a3a57;
+  --color-gray-950: #070b13;
+  --color-gray-900: #0d1526;
   --font-family-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Outfit", "Inter", ui-sans-serif, system-ui, sans-serif;
 }
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: #374151 transparent;
+  scrollbar-color: #2a3a57 transparent;
 }
 
 *::-webkit-scrollbar {
@@ -30,7 +36,7 @@
 }
 
 *::-webkit-scrollbar-thumb {
-  background: #374151;
+  background: #2a3a57;
   border-radius: 3px;
 }
 
@@ -45,33 +51,37 @@ body {
 }
 
 .text-gradient {
-  background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+  background: linear-gradient(135deg, var(--color-primary-light), var(--color-accent));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
 .bg-gradient-hero {
-  background: linear-gradient(to top, #030712 0%, rgba(3, 7, 18, 0.62) 16%, rgba(3, 7, 18, 0.15) 36%, transparent 52%),
-              linear-gradient(to right, rgba(3, 7, 18, 0.88) 0%, rgba(3, 7, 18, 0.6) 24%, rgba(3, 7, 18, 0.2) 48%, transparent 68%),
-              linear-gradient(to bottom, rgba(3, 7, 18, 0.5) 0%, transparent 16%);
+  background: linear-gradient(to top, #070b13 0%, rgba(7, 11, 19, 0.62) 16%, rgba(7, 11, 19, 0.15) 36%, transparent 52%),
+              linear-gradient(to right, rgba(7, 11, 19, 0.9) 0%, rgba(7, 11, 19, 0.62) 25%, rgba(7, 11, 19, 0.2) 50%, transparent 70%),
+              linear-gradient(to bottom, rgba(7, 11, 19, 0.5) 0%, transparent 16%);
 }
 
 .bg-gradient-hero-mobile {
-  background: linear-gradient(to top, #030712 0%, rgba(3, 7, 18, 0.6) 40%, transparent 70%);
+  background: linear-gradient(to top, #070b13 0%, rgba(7, 11, 19, 0.6) 40%, transparent 70%);
 }
 
 .card-glow:hover {
-  box-shadow: 0 0 30px color-mix(in srgb, var(--color-primary) 30%, transparent);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--color-primary-light) 22%, transparent);
 }
 
+/* Artwork lift: a small rise and a thin cyan edge. No zoom, no big glow. */
 .anime-card-hover {
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
 }
 
 .anime-card-hover:hover {
-  transform: scale(1.05) translateY(-8px);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+  transform: translateY(-4px);
+  box-shadow:
+    0 0 0 1px rgba(56, 189, 248, 0.55),
+    0 16px 28px -12px rgba(0, 0, 0, 0.75);
 }
 
 .scrollbar-hide {
@@ -84,9 +94,9 @@ body {
 }
 
 .glass {
-  background: rgba(17, 24, 39, 0.7);
+  background: rgba(9, 14, 24, 0.78);
   backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .skeleton {

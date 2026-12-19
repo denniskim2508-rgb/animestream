@@ -63,7 +63,7 @@ export default function HeroBanner({ animeList = [] }) {
     <section
       aria-roledescription="carousel"
       aria-label="Featured anime"
-      className="relative w-full h-[440px] sm:h-[68vh] sm:min-h-[520px] sm:max-h-[760px] xl:h-[72vh] xl:max-h-[860px] overflow-hidden bg-[#030712] group/hero"
+      className="relative w-full h-[440px] sm:h-[68vh] sm:min-h-[520px] sm:max-h-[760px] xl:h-[72vh] xl:max-h-[860px] overflow-hidden bg-[#070b13] group/hero"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
@@ -83,7 +83,7 @@ export default function HeroBanner({ animeList = [] }) {
             className={`absolute inset-0 transition-opacity duration-[1100ms] ease-out ${
               active ? 'opacity-100 z-[1]' : 'opacity-0 z-0'
             }`}
-            style={{ backgroundColor: a.bannerColor || '#0b1020' }}
+            style={{ backgroundColor: a.bannerColor || '#0b1220' }}
           >
             {/* Backdrop: blurred fill so no slide is ever blank and wide or
                 tall artwork never leaves dark bars. */}
@@ -144,11 +144,11 @@ export default function HeroBanner({ animeList = [] }) {
       {/* Gradient: dark on the left and bottom, artwork stays visible right. */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 z-[2] sm:hidden bg-gradient-to-t from-[#030712] via-[#030712]/60 to-transparent"
+        className="absolute inset-0 z-[2] sm:hidden bg-gradient-to-t from-[#070b13] via-[#070b13]/60 to-transparent"
       />
       <div
         aria-hidden="true"
-        className="absolute inset-0 z-[2] sm:hidden bg-gradient-to-r from-[#030712]/90 via-[#030712]/40 to-transparent"
+        className="absolute inset-0 z-[2] sm:hidden bg-gradient-to-r from-[#070b13]/90 via-[#070b13]/40 to-transparent"
       />
       <div aria-hidden="true" className="absolute inset-0 z-[2] hidden sm:block bg-gradient-hero" />
 
@@ -163,17 +163,21 @@ export default function HeroBanner({ animeList = [] }) {
             <div className="flex flex-wrap items-center gap-2 mb-3">
               {(anime.genresRaw?.length ? anime.genresRaw : anime.genres || [])
                 .slice(0, 3)
-                .map((g) => (
+                .map((g, gi) => (
                   <span
                     key={g}
-                    className="px-2.5 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-white/10 text-white/85 backdrop-blur-sm border border-white/10"
+                    className={`px-2.5 py-1 rounded-[3px] text-[11px] font-semibold uppercase tracking-[0.08em] backdrop-blur-sm border ${
+                      gi === 0
+                        ? 'bg-primary-light/10 text-primary-light border-primary-light/40'
+                        : 'bg-white/[0.07] text-white/85 border-white/15'
+                    }`}
                   >
                     {g}
                   </span>
                 ))}
             </div>
 
-            <h1 className="text-2xl sm:text-5xl lg:text-6xl xl:text-7xl font-black text-white mb-2 sm:mb-3 leading-[1.05] drop-shadow-[0_2px_12px_rgba(0,0,0,0.6)] max-w-3xl line-clamp-2 sm:line-clamp-3">
+            <h1 className="font-display text-2xl sm:text-5xl lg:text-6xl xl:text-7xl font-extrabold tracking-tight text-white mb-2 sm:mb-3 leading-[1.02] drop-shadow-[0_2px_12px_rgba(0,0,0,0.6)] max-w-3xl line-clamp-2 sm:line-clamp-3">
               {anime.title}
             </h1>
 
@@ -188,7 +192,7 @@ export default function HeroBanner({ animeList = [] }) {
               </div>
               <span className="text-xs sm:text-sm text-gray-300">{anime.episodes} Episodes</span>
               <span className="text-xs sm:text-sm text-gray-300">{anime.releaseYear}</span>
-              <span className="px-2 py-0.5 rounded text-[10px] sm:text-xs font-bold bg-anime-red/20 text-anime-red border border-anime-red/30">
+              <span className="px-2 py-0.5 rounded-[3px] text-[10px] sm:text-xs font-bold uppercase tracking-wider bg-anime-red/15 text-anime-red border border-anime-red/35">
                 {anime.status}
               </span>
             </div>
@@ -196,13 +200,13 @@ export default function HeroBanner({ animeList = [] }) {
             <div className="flex items-center gap-3">
               <Link
                 to={`/watch/${anime.id}/1?total=${anime.episodes || 0}`}
-                className="inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 sm:py-3 bg-primary hover:bg-primary-dark text-white text-sm sm:text-base font-semibold rounded-full transition-all hover:shadow-lg hover:shadow-primary/25 active:scale-95"
+                className="inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 sm:py-3 bg-primary-light hover:bg-[#7dd3fc] text-[#04121f] text-sm sm:text-base font-display font-bold rounded-lg transition-colors active:scale-[0.98]"
               >
-                <Play className="w-4 h-4 sm:w-5 sm:h-5 fill-white" /> Watch Now
+                <Play className="w-4 h-4 sm:w-5 sm:h-5 fill-[#04121f]" /> Watch Now
               </Link>
               <Link
                 to={`/anime/${anime.id}`}
-                className="inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 sm:py-3 bg-white/10 hover:bg-white/20 text-white text-sm sm:text-base font-semibold rounded-full backdrop-blur-sm border border-white/15 transition-all active:scale-95"
+                className="inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 sm:py-3 bg-white/[0.07] hover:bg-white/15 text-white text-sm sm:text-base font-semibold rounded-lg backdrop-blur-sm border border-white/20 transition-colors active:scale-[0.98]"
               >
                 <Info className="w-4 h-4 sm:w-5 sm:h-5" /> More Info
               </Link>
@@ -239,7 +243,7 @@ export default function HeroBanner({ animeList = [] }) {
                 aria-label={`Show featured anime ${i + 1} of ${count}`}
                 aria-current={i === current}
                 className={`h-1 rounded-full transition-all duration-300 ${
-                  i === current ? 'w-8 bg-primary' : 'w-2 bg-white/35 hover:bg-white/60'
+                  i === current ? 'w-8 bg-primary-light' : 'w-2 bg-white/35 hover:bg-white/60'
                 }`}
               />
             ))}

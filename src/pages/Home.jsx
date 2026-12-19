@@ -10,7 +10,6 @@ import { fetchHomepageData, fetchPopularMovies, fetchTopRatedMovies } from '../a
 import { fetchRecentEpisodes } from '../api/anikoto'
 import { getAllGenres } from '../data/mockData'
 import { Link } from 'react-router-dom'
-import { Sparkles, History } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 
 export default function Home() {
@@ -87,8 +86,9 @@ export default function Home() {
         {cwList.length > 0 && (
           <section className="relative group/section">
             <div className="flex items-center justify-between mb-4 px-4 sm:px-6 lg:px-8 2xl:px-12">
-              <h2 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
-                <History className="w-5 h-5 text-primary-light" /> Continue Watching
+              <h2 className="flex items-center gap-2.5 font-display text-lg sm:text-xl font-bold tracking-tight text-white">
+                <span aria-hidden="true" className="w-[3px] h-5 rounded-full bg-primary-light" />
+                Continue Watching
               </h2>
             </div>
             <div className="relative">
@@ -128,8 +128,9 @@ export default function Home() {
         ) : null}
 
         <section className="px-4 sm:px-6 lg:px-8 2xl:px-12">
-          <h2 className="text-lg sm:text-xl font-bold text-white mb-4 flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-primary-light" /> Browse by Genre
+          <h2 className="flex items-center gap-2.5 font-display text-lg sm:text-xl font-bold tracking-tight text-white mb-4">
+            <span aria-hidden="true" className="w-[3px] h-5 rounded-full bg-primary-light" />
+            Browse by Genre
           </h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 2xl:grid-cols-10 gap-3">
             {genres.map((genre) => (

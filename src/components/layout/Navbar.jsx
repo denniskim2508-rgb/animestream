@@ -88,12 +88,12 @@ export default function Navbar() {
         <div className="flex items-center justify-between h-16">
           <div className="flex items-center gap-8">
             <Link to="/" className="flex items-center gap-2 shrink-0">
-              <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center">
-                <Film className="w-5 h-5 text-white" />
+              <div className="w-9 h-9 rounded-md bg-[#0b1424] border border-primary-light/40 flex items-center justify-center">
+                <Film className="w-5 h-5 text-primary-light" />
               </div>
-              <span className="text-xl font-bold tracking-tight hidden sm:block">
-                <span className="text-gradient">Kaisen</span>
-                <span className="text-white"> X Anime</span>
+              <span className="text-xl font-display font-extrabold tracking-tight hidden sm:block">
+                <span className="text-white">Kaisen</span>
+                <span className="text-primary-light"> X</span>
               </span>
             </Link>
 
@@ -102,12 +102,16 @@ export default function Navbar() {
                 <Link
                   key={link.path}
                   to={link.path}
-                  className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                  aria-current={location.pathname === link.path ? 'page' : undefined}
+                  className={`relative px-3 py-2 rounded-md text-sm font-medium transition-colors ${
                     location.pathname === link.path
-                      ? 'text-white bg-white/10'
+                      ? 'text-white bg-white/[0.06]'
                       : 'text-gray-300 hover:text-white hover:bg-white/5'
                   }`}
                 >
+                  {location.pathname === link.path && (
+                    <span aria-hidden="true" className="absolute left-3 right-3 -bottom-[6px] h-[2px] rounded-full bg-primary-light" />
+                  )}
                   {link.label}
                 </Link>
               ))}
@@ -139,7 +143,7 @@ export default function Navbar() {
               onClick={() => setAudioMode(audioMode === 'sub' ? 'dub' : 'sub')}
               className={`hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold uppercase transition-all ${
                 audioMode === 'sub'
-                  ? 'bg-blue-500/20 text-blue-300 border border-blue-500/30 hover:bg-blue-500/30'
+                  ? 'bg-primary/25 text-primary-light border border-primary-light/30 hover:bg-primary/40'
                   : 'bg-orange-500/20 text-orange-300 border border-orange-500/30 hover:bg-orange-500/30'
               }`}
             >
@@ -149,7 +153,7 @@ export default function Navbar() {
             {user && (
               <Link
                 to="/notifications"
-                className={`relative p-2 rounded-full text-gray-300 hover:text-white hover:bg-white/10 transition-colors ${searchOpen ? 'hidden sm:block' : ''}`}
+                className={`relative p-2 rounded-md text-gray-300 hover:text-white hover:bg-white/10 transition-colors ${searchOpen ? 'hidden sm:block' : ''}`}
               >
                 <Bell className="w-5 h-5" />
                 {unreadCount > 0 && (
@@ -182,9 +186,9 @@ export default function Navbar() {
                       className="absolute right-0 top-full mt-2 z-50 overflow-hidden"
                       style={{
                         width: 'min(260px, calc(100vw - 32px))',
-                        background: '#1E293B',
-                        border: '1px solid rgba(255,255,255,.08)',
-                        borderRadius: 14,
+                        background: '#0f172a',
+                        border: '1px solid rgba(56,189,248,.16)',
+                        borderRadius: 10,
                         boxShadow: '0 12px 35px rgba(0,0,0,.35)',
                         backdropFilter: 'blur(12px)',
                         animation: 'dropdownIn 250ms ease-out',
@@ -200,7 +204,7 @@ export default function Navbar() {
                         <div className="min-w-0">
                           <p className="text-sm font-semibold text-white truncate">{user.name}</p>
                           <p className="text-xs text-gray-400 truncate">{user.email}</p>
-                          <span className="inline-flex items-center gap-1 mt-0.5 px-2 py-[1px] text-[10px] font-bold uppercase rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/25">
+                          <span className="inline-flex items-center gap-1 mt-0.5 px-2 py-[1px] text-[10px] font-bold uppercase rounded-sm bg-accent/20 text-accent-light border border-accent/25">
                             <Crown className="w-2.5 h-2.5" /> {user.plan}
                           </span>
                         </div>
@@ -320,7 +324,7 @@ export default function Navbar() {
               onClick={() => setAudioMode(audioMode === 'sub' ? 'dub' : 'sub')}
               className={`mx-4 mt-3 flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold uppercase transition-all w-[calc(100%-2rem)] justify-center ${
                 audioMode === 'sub'
-                  ? 'bg-blue-500/20 text-blue-300 border border-blue-500/30'
+                  ? 'bg-primary/25 text-primary-light border border-primary-light/30'
                   : 'bg-orange-500/20 text-orange-300 border border-orange-500/30'
               }`}
             >
@@ -334,7 +338,7 @@ export default function Navbar() {
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={() => setImportOpen(false)}>
           <div
             className="w-full max-w-md mx-4 p-6 rounded-2xl border border-white/10"
-            style={{ background: '#1E293B', boxShadow: '0 20px 60px rgba(0,0,0,.5)' }}
+            style={{ background: '#0f172a', boxShadow: '0 20px 60px rgba(0,0,0,.5)' }}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-4">

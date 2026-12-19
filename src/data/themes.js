@@ -1,4 +1,11 @@
 export const THEMES = {
+  kaisen: {
+    label: 'Kaisen',
+    primary: '#0d7fb5',
+    primaryLight: '#38bdf8',
+    primaryDark: '#09668f',
+    swatch: '#38BDF8',
+  },
   purple: {
     label: 'Purple',
     primary: '#7c3aed',
@@ -78,4 +85,4 @@ export const THEMES = {
   },
 }
 
-export const DEFAULT_THEME = 'purple'
+export const DEFAULT_THEME = 'kaisen'
