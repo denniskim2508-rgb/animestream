@@ -142,7 +142,7 @@ export default function Profile() {
             </div>
           </div>
           <div className="text-center sm:text-left flex-1">
-            <h1 className="text-2xl font-bold text-white">{user.name}</h1>
+            <h1 className="font-display text-2xl font-extrabold tracking-tight text-white">{user.name}</h1>
             <p className="text-gray-400 text-sm">{user.email}</p>
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 mt-2">
               <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-primary/20 text-primary-light border border-primary/30">
@@ -176,9 +176,9 @@ export default function Profile() {
             { icon: ListChecks, label: 'Watchlist', value: (user.watchlist || []).length, color: 'text-primary-light' },
             { icon: Clock, label: 'Hours', value: Math.round((user.watchMinutes || 0) / 60 * 10) / 10 || 0, color: 'text-anime-orange' },
         ].map((stat) => (
-          <div key={stat.label} className="bg-surface rounded-xl border border-white/5 p-4 text-center">
+          <div key={stat.label} className="bg-surface rounded-lg border border-white/5 p-4 text-center">
             <stat.icon className={`w-6 h-6 ${stat.color} mx-auto mb-2`} />
-            <p className="text-2xl font-bold text-white">{stat.value}</p>
+            <p className="font-display text-2xl font-bold text-white">{stat.value}</p>
             <p className="text-xs text-gray-500 mt-1">{stat.label}</p>
           </div>
         ))}
@@ -186,7 +186,7 @@ export default function Profile() {
 
       {(user.badges || []).length > 0 && (
         <section className="mb-10">
-          <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
+          <h2 className="font-display text-lg font-bold tracking-tight text-white mb-4 flex items-center gap-2">
             <Award className="w-5 h-5 text-anime-orange" /> Achievement Badges
           </h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
@@ -207,7 +207,7 @@ export default function Profile() {
 
       {(user.continueWatching || []).filter((e) => e.duration > 0 && e.currentTime > 0 && e.currentTime < e.duration * 0.95).length > 0 && (
         <section className="mb-10">
-          <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
+          <h2 className="font-display text-lg font-bold tracking-tight text-white mb-4 flex items-center gap-2">
             <Play className="w-5 h-5 text-primary-light" /> Continue Watching ({(user.continueWatching || []).filter((e) => e.duration > 0 && e.currentTime > 0 && e.currentTime < e.duration * 0.95).length})
           </h2>
           <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-2">
@@ -224,7 +224,7 @@ export default function Profile() {
 
       {(user.favorites || []).length > 0 && (
         <section className="mb-10">
-          <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
+          <h2 className="font-display text-lg font-bold tracking-tight text-white mb-4 flex items-center gap-2">
             <Heart className="w-5 h-5 text-anime-red" /> Favorites ({(user.favorites || []).length})
           </h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
@@ -238,7 +238,7 @@ export default function Profile() {
 
       {watchlist.length > 0 && (
         <section id="watchlist" className="mb-10 scroll-mt-24">
-          <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
+          <h2 className="font-display text-lg font-bold tracking-tight text-white mb-4 flex items-center gap-2">
             <ListChecks className="w-5 h-5 text-primary-light" /> My Watchlist ({watchlist.length})
           </h2>
           <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-2 mb-4">

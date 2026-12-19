@@ -9,12 +9,12 @@ export default function Footer() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
           <div className="col-span-2 md:col-span-1">
             <Link to="/home" className="flex items-center gap-2 mb-4">
-              <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center">
-                <Film className="w-5 h-5 text-white" />
+              <div className="w-9 h-9 rounded-md bg-[#0b1424] border border-primary-light/40 flex items-center justify-center">
+                <Film className="w-5 h-5 text-primary-light" />
               </div>
-              <span className="text-xl font-bold">
-                <span className="text-gradient">Kaisen</span>
-                <span className="text-white"> X Anime</span>
+              <span className="font-display text-xl font-extrabold tracking-tight">
+                <span className="text-white">Kaisen</span>
+                <span className="text-primary-light"> X</span>
               </span>
             </Link>
             <p className="text-sm text-gray-400 mb-4 max-w-xs">
@@ -34,7 +34,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4 className="text-sm font-semibold text-white mb-4 uppercase tracking-wider">Browse</h4>
+            <h4 className="font-display text-sm font-semibold text-white mb-4 uppercase tracking-wider">Browse</h4>
             <ul className="space-y-2">
               {['Trending', 'Top Rated', 'New Releases', 'Recently Updated'].map((item) => (
                 <li key={item}>
@@ -47,7 +47,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4 className="text-sm font-semibold text-white mb-4 uppercase tracking-wider">Genres</h4>
+            <h4 className="font-display text-sm font-semibold text-white mb-4 uppercase tracking-wider">Genres</h4>
             <ul className="space-y-2">
               {getAllGenres().slice(0, 6).map((g) => (
                 <li key={g.id}>
@@ -60,7 +60,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4 className="text-sm font-semibold text-white mb-4 uppercase tracking-wider">Account</h4>
+            <h4 className="font-display text-sm font-semibold text-white mb-4 uppercase tracking-wider">Account</h4>
             <ul className="space-y-2">
               {[
                 { label: 'Profile', to: '/profile' },

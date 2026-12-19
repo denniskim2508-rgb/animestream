@@ -91,7 +91,10 @@ export default function Browse() {
 
   return (
     <div className="min-h-screen bg-gray-950 pt-24 pb-16 px-4 sm:px-6 lg:px-8 max-w-[1440px] mx-auto">
-      <h1 className="text-3xl font-black text-white mb-6">Browse Anime</h1>
+      <h1 className="flex items-center gap-3 font-display text-3xl font-extrabold tracking-tight text-white mb-6">
+        <span aria-hidden="true" className="w-1 h-7 rounded-full bg-primary-light" />
+        Browse Anime
+      </h1>
 
       <div className="space-y-4 mb-8">
         <ScrollRow label="Genres" gapClass="gap-2" className="-mx-4" scrollClassName="items-center px-4 pb-2">
@@ -167,7 +170,7 @@ export default function Browse() {
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
           {Array.from({ length: 10 }).map((_, i) => (
             <div key={i}>
-              <div className="aspect-[3/4] rounded-xl skeleton" />
+              <div className="aspect-[3/4] rounded-lg skeleton" />
               <div className="mt-2 space-y-2">
                 <div className="h-4 rounded skeleton w-3/4" />
                 <div className="h-3 rounded skeleton w-1/2" />

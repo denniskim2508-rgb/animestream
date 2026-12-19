@@ -121,7 +121,7 @@ export default function AnimeDetail() {
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 -mt-28 md:-mt-48 relative z-10">
         <div className="flex flex-col md:flex-row gap-4 md:gap-10">
           <div className="w-32 md:w-56 shrink-0 mx-auto md:mx-0">
-            <div className="aspect-[3/4] rounded-xl overflow-hidden shadow-2xl shadow-black/50 border-2 border-white/10">
+            <div className="aspect-[3/4] rounded-lg overflow-hidden shadow-2xl shadow-black/50 ring-1 ring-white/15">
               <img
                 src={anime.coverImage}
                 alt={anime.title}
@@ -131,7 +131,7 @@ export default function AnimeDetail() {
           </div>
 
           <div className="flex-1 min-w-0 max-w-full pt-2 md:pt-8">
-            <h1 className="text-2xl sm:text-3xl md:text-5xl font-black text-white mb-1 leading-tight text-center md:text-left">
+            <h1 className="font-display text-2xl sm:text-3xl md:text-5xl font-extrabold tracking-tight text-white mb-1 leading-[1.05] text-center md:text-left">
               {anime.title}
             </h1>
             {anime.romajiTitle && anime.romajiTitle !== anime.title && (
@@ -151,10 +151,10 @@ export default function AnimeDetail() {
 
             <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 md:gap-3 mb-4">
               {hasSub && (
-                <span className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-primary/20 text-primary-light border border-primary/30">SUB</span>
+                <span className="px-2.5 py-0.5 rounded-[3px] text-xs font-bold bg-primary-light/10 text-primary-light border border-primary-light/40">SUB</span>
               )}
               {hasDub && (
-                <span className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-cyan-500/20 text-cyan-400 border border-cyan-500/30">DUB</span>
+                <span className="px-2.5 py-0.5 rounded-[3px] text-xs font-bold bg-accent/15 text-accent-light border border-accent/35">DUB</span>
               )}
               {anime.rating != null && (
                 <div className="flex items-center gap-1">
@@ -183,7 +183,7 @@ export default function AnimeDetail() {
                 </span>
               )}
               {anime.status && (
-                <span className={`px-2 py-0.5 rounded-md text-[10px] md:text-xs font-bold ${
+                <span className={`px-2 py-0.5 rounded-[3px] text-[10px] md:text-xs font-bold uppercase tracking-wider ${
                   anime.status === 'RELEASING' ? 'bg-green-400/20 text-green-400 border border-green-400/30'
                   : anime.status === 'FINISHED' ? 'bg-blue-400/20 text-blue-400 border border-blue-400/30'
                   : 'bg-gray-500/20 text-gray-400 border border-gray-500/30'
@@ -196,9 +196,9 @@ export default function AnimeDetail() {
             <div className="w-full flex gap-2 mb-4">
               <button
                 onClick={() => setAudioMode('sub')}
-                className={`flex-1 h-11 rounded-xl text-sm font-semibold transition-all ${
+                className={`flex-1 h-11 rounded-lg text-sm font-semibold transition-colors ${
                   audioMode === 'sub'
-                    ? 'bg-primary text-white shadow-lg shadow-primary/25'
+                    ? 'bg-primary text-white'
                     : 'bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white'
                 }`}
               >
@@ -206,9 +206,9 @@ export default function AnimeDetail() {
               </button>
               <button
                 onClick={() => setAudioMode('dub')}
-                className={`flex-1 h-11 rounded-xl text-sm font-semibold transition-all ${
+                className={`flex-1 h-11 rounded-lg text-sm font-semibold transition-colors ${
                   audioMode === 'dub'
-                    ? 'bg-primary text-white shadow-lg shadow-primary/25'
+                    ? 'bg-primary text-white'
                     : 'bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white'
                 }`}
               >
@@ -223,23 +223,23 @@ export default function AnimeDetail() {
             <div className="flex flex-wrap items-center gap-3 mb-4 max-w-full max-sm:flex-col max-sm:w-full">
               <Link
                 to={watchUrl}
-                className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-primary hover:bg-primary-dark text-white font-semibold rounded-full transition-all hover:shadow-lg hover:shadow-primary/25 active:scale-95 max-sm:w-full"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-primary-light hover:bg-[#7dd3fc] text-[#04121f] font-display font-bold rounded-lg transition-colors active:scale-[0.98] max-sm:w-full"
               >
-                <Play className="w-5 h-5 fill-white" /> Watch Now
+                <Play className="w-5 h-5 fill-[#04121f]" /> Watch Now
                 <span className="text-xs opacity-70 uppercase">{audioMode === 'sub' ? 'JP' : 'EN'}</span>
               </Link>
               {user && (
                 <>
                   <button
                     onClick={() => toggleWatchlist(anime)}
-                    className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-white/10 hover:bg-white/20 text-white font-semibold rounded-full backdrop-blur-sm transition-all active:scale-95 max-sm:w-full"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-white/[0.07] hover:bg-white/15 text-white font-semibold rounded-lg border border-white/15 backdrop-blur-sm transition-colors active:scale-[0.98] max-sm:w-full"
                   >
                     {inWatchlist ? <Check className="w-5 h-5 text-green-400" /> : <Plus className="w-5 h-5" />}
                     {inWatchlist ? 'In Watchlist' : 'Add to Watchlist'}
                   </button>
                   <button
                     onClick={() => toggleFavorite(anime)}
-                    className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-white/10 hover:bg-white/20 text-white font-semibold rounded-full backdrop-blur-sm transition-all active:scale-95 max-sm:w-full"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-white/[0.07] hover:bg-white/15 text-white font-semibold rounded-lg border border-white/15 backdrop-blur-sm transition-colors active:scale-[0.98] max-sm:w-full"
                   >
                     <Heart className={`w-5 h-5 ${isFav ? 'text-anime-red fill-anime-red' : ''}`} />
                     {isFav ? 'Favorited' : 'Favorite'}
@@ -258,7 +258,7 @@ export default function AnimeDetail() {
                 onClick={() => setActiveTab(tab)}
                 className={`px-5 py-3 text-sm font-semibold capitalize border-b-2 transition-colors ${
                   activeTab === tab
-                    ? 'text-white border-primary'
+                    ? 'text-white border-primary-light'
                     : 'text-gray-400 border-transparent hover:text-white'
                 }`}
               >
@@ -302,10 +302,10 @@ export default function AnimeDetail() {
                           <button
                             key={p}
                             onClick={() => setEpPage(p)}
-                            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                            className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
                               epPage === p
-                                ? 'bg-primary text-white'
-                                : 'bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white'
+                                ? 'bg-primary-light/15 text-primary-light border border-primary-light/40'
+                                : 'bg-white/5 border border-transparent text-gray-400 hover:bg-white/10 hover:text-white'
                             }`}
                           >
                             {start}-{end}

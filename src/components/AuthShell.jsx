@@ -12,10 +12,12 @@ export const buttonClass =
 function Wordmark() {
   return (
     <Link to="/" className="flex items-center gap-2.5 w-fit">
-      <span className="w-9 h-9 rounded-lg bg-primary flex items-center justify-center">
-        <Film className="w-5 h-5 text-white" />
+      <span className="w-9 h-9 rounded-md bg-[#0b1424] border border-primary-light/40 flex items-center justify-center">
+        <Film className="w-5 h-5 text-primary-light" />
       </span>
-      <span className="text-lg font-semibold tracking-tight text-white">Kaisen X Anime</span>
+      <span className="font-display text-lg font-extrabold tracking-tight text-white">
+        Kaisen<span className="text-primary-light"> X</span>
+      </span>
     </Link>
   )
 }
@@ -25,10 +27,11 @@ function Wordmark() {
 export default function AuthShell({ title, subtitle, children, footer }) {
   return (
     <div className="min-h-screen bg-gray-950 text-white lg:grid lg:grid-cols-[1.05fr_1fr]">
-      <aside className="hidden lg:flex flex-col justify-between border-r border-white/10 bg-[#0b0f1a] px-12 py-10">
+      <aside className="hidden lg:flex flex-col justify-between border-r border-white/[0.07] bg-[#0a101d] px-12 py-10">
         <Wordmark />
         <div className="max-w-md">
-          <p className="text-3xl font-semibold leading-snug tracking-tight">
+          <span aria-hidden="true" className="block w-8 h-[3px] rounded-full bg-primary-light mb-5" />
+          <p className="font-display text-3xl font-semibold leading-snug tracking-tight">
             Anime, manga, and your list in one place.
           </p>
           <p className="mt-4 text-[15px] leading-relaxed text-gray-400">
@@ -44,7 +47,7 @@ export default function AuthShell({ title, subtitle, children, footer }) {
           <div className="lg:hidden mb-8">
             <Wordmark />
           </div>
-          <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+          <h1 className="font-display text-2xl font-bold tracking-tight">{title}</h1>
           <p className="mt-1.5 text-sm text-gray-400">{subtitle}</p>
           <div className="mt-7">{children}</div>
           {footer && <div className="mt-6 text-sm text-gray-400">{footer}</div>}

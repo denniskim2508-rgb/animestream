@@ -16,13 +16,13 @@ function MangaCard({ manga }) {
       to={`/manga/${manga.id}`}
       className="w-[160px] sm:w-[200px] shrink-0 group"
     >
-      <div className="aspect-[3/4] rounded-xl overflow-hidden relative bg-gray-900">
+      <div className="aspect-[3/4] rounded-lg overflow-hidden relative bg-gray-900 ring-1 ring-white/[0.06] transition-all duration-200 group-hover:-translate-y-1 group-hover:ring-primary-light/55">
         {manga.coverImage ? (
           <img
             src={manga.coverImage}
             alt={manga.title}
-            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-            onError={(e) => { e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(manga.title?.slice(0, 2) || '?')}&background=7c3aed&color=fff&size=200` }}
+            className="w-full h-full object-cover"
+            onError={(e) => { e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(manga.title?.slice(0, 2) || '?')}&background=0d7fb5&color=fff&size=200` }}
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center bg-gray-800">
@@ -32,20 +32,20 @@ function MangaCard({ manga }) {
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
         <div className="absolute top-2 left-2 flex gap-1 flex-wrap">
           {manga.tags?.slice(0, 2).map((t) => (
-            <span key={t} className="px-1.5 py-0.5 rounded bg-black/60 text-[9px] font-medium text-gray-300 backdrop-blur-sm">
+            <span key={t} className="px-1.5 py-0.5 rounded-[3px] bg-black/65 text-[9px] font-medium text-gray-200 backdrop-blur-sm">
               {t}
             </span>
           ))}
         </div>
         {manga.followedCount > 0 && (
-          <div className="absolute top-2 right-2 flex items-center gap-1 px-1.5 py-0.5 rounded bg-black/60 text-[10px] text-gray-300 backdrop-blur-sm">
+          <div className="absolute top-2 right-2 flex items-center gap-1 px-1.5 py-0.5 rounded-[3px] bg-black/65 text-[10px] text-gray-200 backdrop-blur-sm">
             <Eye className="w-3 h-3" />
             {(manga.followedCount / 1000).toFixed(manga.followedCount >= 10000 ? 0 : 1)}k
           </div>
         )}
       </div>
       <div className="mt-2 px-1">
-        <h3 className="text-sm font-semibold text-white truncate group-hover:text-primary-light transition-colors">
+        <h3 className="font-display text-[15px] font-semibold text-white/95 truncate group-hover:text-primary-light transition-colors">
           {manga.title}
         </h3>
         <p className="text-[11px] text-gray-500 mt-0.5 truncate">{manga.author}</p>
@@ -105,18 +105,18 @@ export default function MangaHome() {
               <Shuffle className="w-3.5 h-3.5 text-primary-light" />
               <span className="text-[11px] font-bold uppercase tracking-widest text-primary-light">Random Pick</span>
             </div>
-            <h1 className="text-3xl sm:text-5xl font-bold text-white mb-2 drop-shadow-lg">{randomManga.title}</h1>
+            <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-2 drop-shadow-lg">{randomManga.title}</h1>
             <p className="text-sm text-gray-300 mb-4 line-clamp-2 max-w-xl">{randomManga.description}</p>
             <div className="flex items-center gap-3 flex-wrap">
               <Link
                 to={`/manga/${randomManga.id}`}
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary-dark text-white font-semibold rounded-xl transition-all active:scale-[0.98]"
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary-light hover:bg-[#7dd3fc] text-[#04121f] font-display font-bold rounded-lg transition-colors active:scale-[0.98]"
               >
                 <BookOpen className="w-4 h-4" /> View Details
               </Link>
               <button
                 onClick={() => getRandomManga().then(setRandomManga).catch(() => {})}
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-white/10 hover:bg-white/20 text-white font-semibold rounded-xl transition-all"
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-white/[0.07] hover:bg-white/15 text-white font-semibold rounded-lg border border-white/20 transition-colors"
               >
                 <Shuffle className="w-4 h-4" /> Another Random
               </button>
@@ -162,7 +162,7 @@ export default function MangaHome() {
                     </span>
                   </div>
                   <div className="mt-2 px-1">
-                    <h3 className="text-sm font-semibold text-white truncate group-hover:text-primary-light transition-colors">
+                    <h3 className="font-display text-[15px] font-semibold text-white/95 truncate group-hover:text-primary-light transition-colors">
                       {entry.title || 'Manga'}
                     </h3>
                     <p className="text-[11px] text-gray-500 mt-0.5 truncate">
