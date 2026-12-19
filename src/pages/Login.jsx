@@ -38,6 +38,9 @@ export default function Login() {
     <AuthShell
       title="Sign in"
       subtitle="Use the email and password for your account."
+      image="/auth/sign-in.webp"
+      imageAlt="Two students walking up stone steps toward a red shrine gate"
+      imagePosition="center 65%"
       footer={
         <>
           New to Kaisen X?{' '}

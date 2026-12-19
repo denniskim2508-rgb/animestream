@@ -69,6 +69,8 @@ export default function Signup() {
     <AuthShell
       title="Create your account"
       subtitle="It takes less than a minute. We will send a link to confirm your email."
+      image="/auth/sign-up.webp"
+      imageAlt="Anime characters celebrating at a shrine on New Year's Day"
       footer={
         <>
           Already have an account?{' '}

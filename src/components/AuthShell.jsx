@@ -24,22 +24,36 @@ function Wordmark() {
 
 // One frame for sign-in, sign-up, and password reset: a plain two-column page
 // on desktop, a single column on phones.
-export default function AuthShell({ title, subtitle, children, footer }) {
+export default function AuthShell({ title, subtitle, children, footer, image, imageAlt = '', imagePosition = 'center' }) {
   return (
     <div className="min-h-screen bg-gray-950 text-white lg:grid lg:grid-cols-[1.05fr_1fr]">
-      <aside className="hidden lg:flex flex-col justify-between border-r border-white/[0.07] bg-[#0a101d] px-12 py-10">
-        <Wordmark />
-        <div className="max-w-md">
+      <aside className={`relative hidden lg:flex flex-col justify-between overflow-hidden border-r border-white/[0.07] px-12 py-10 ${image ? 'bg-gray-950' : 'bg-[#0a101d]'}`}>
+        {image && (
+          <>
+            <img
+              src={image}
+              alt={imageAlt}
+              className="absolute inset-0 w-full h-full object-cover"
+              style={{ objectPosition: imagePosition }}
+            />
+            <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#070b13] via-[#070b13]/60 to-[#070b13]/35" />
+            <div aria-hidden="true" className="absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-[#070b13]/90 to-transparent" />
+          </>
+        )}
+        <div className="relative z-10">
+          <Wordmark />
+        </div>
+        <div className="relative z-10 max-w-md">
           <span aria-hidden="true" className="block w-8 h-[3px] rounded-full bg-primary-light mb-5" />
           <p className="font-display text-3xl font-semibold leading-snug tracking-tight">
             Anime, manga, and your list in one place.
           </p>
-          <p className="mt-4 text-[15px] leading-relaxed text-gray-400">
+          <p className={`mt-4 text-[15px] leading-relaxed ${image ? 'text-gray-200' : 'text-gray-400'}`}>
             Keep your watchlist, favorites, and episode progress on every device.
             Sign in once and pick up where you stopped.
           </p>
         </div>
-        <p className="text-xs text-gray-600">Kaisen X Anime</p>
+        <p className={`relative z-10 text-xs ${image ? 'text-gray-300' : 'text-gray-600'}`}>Kaisen X Anime</p>
       </aside>
 
       <main className="flex min-h-screen flex-col justify-center px-5 py-10 sm:px-10">
