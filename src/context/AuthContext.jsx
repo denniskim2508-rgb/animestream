@@ -6,6 +6,10 @@ import {
   signOut,
   updateProfile,
   sendPasswordResetEmail,
+  sendEmailVerification,
+  setPersistence,
+  browserLocalPersistence,
+  browserSessionPersistence,
 } from 'firebase/auth'
 import {
   doc,
@@ -191,39 +195,36 @@ export function AuthProvider({ children }) {
     return unsub
   }, [])
 
-  const login = useCallback(async (email, password) => {
-    setLoading(true)
-    try {
-      await signInWithEmailAndPassword(auth, email, password)
-      setLoading(false)
-      return true
-    } catch (err) {
-      setLoading(false)
-      throw err
-    }
+  // `remember` picks how long the session stays: local keeps it after the
+  // browser closes, session ends it when the browser closes.
+  // `loading` is only for restoring a saved session on page load. Sign-in
+  // and sign-up must not touch it: that would swap the whole app for the
+  // page loader and unmount the form, losing its error message.
+  const login = useCallback(async (email, password, remember = true) => {
+    await setPersistence(auth, remember ? browserLocalPersistence : browserSessionPersistence)
+    await signInWithEmailAndPassword(auth, String(email || '').trim(), password)
+    return true
   }, [])
 
   const signup = useCallback(async (name, email, password) => {
-    setLoading(true)
-    try {
-      const cred = await createUserWithEmailAndPassword(auth, email, password)
-      await updateProfile(cred.user, { displayName: name })
-      const profile = await ensureProfile(cred.user, name)
-      setUser({ uid: cred.user.uid, ...profile })
-      await addDoc(collection(db, 'users', cred.user.uid, 'notifications'), {
-        title: 'Welcome to Kaisen X Anime!',
-        body: `Hey ${name || 'there'}! Your account is set up. Start exploring anime, build your watchlist, and track your favorites.`,
-        type: 'welcome',
-        link: '/browse',
-        read: false,
-        createdAt: serverTimestamp(),
-      })
-      setLoading(false)
-      return true
-    } catch (err) {
-      setLoading(false)
-      throw err
-    }
+    const cleanName = String(name || '').trim().slice(0, 30)
+    const cleanEmail = String(email || '').trim()
+    const cred = await createUserWithEmailAndPassword(auth, cleanEmail, password)
+    await updateProfile(cred.user, { displayName: cleanName })
+    const profile = await ensureProfile(cred.user, cleanName)
+    setUser({ uid: cred.user.uid, ...profile })
+    // Ask Firebase to send the address-confirmation link. A mail failure
+    // must not block account creation.
+    sendEmailVerification(cred.user).catch(() => {})
+    await addDoc(collection(db, 'users', cred.user.uid, 'notifications'), {
+      title: 'Welcome to Kaisen X Anime!',
+      body: `Hey ${cleanName || 'there'}! Your account is set up. Start exploring anime, build your watchlist, and track your favorites.`,
+      type: 'welcome',
+      link: '/browse',
+      read: false,
+      createdAt: serverTimestamp(),
+    })
+    return true
   }, [])
 
   const logout = useCallback(async () => {

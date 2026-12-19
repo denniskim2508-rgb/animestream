@@ -22,6 +22,8 @@ app.use((req, res, next) => {
   res.set('X-Content-Type-Options', 'nosniff')
   res.set('X-Frame-Options', 'DENY')
   res.set('Referrer-Policy', 'strict-origin-when-cross-origin')
+  res.set('Strict-Transport-Security', 'max-age=15552000; includeSubDomains')
+  res.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
   next()
 })
 

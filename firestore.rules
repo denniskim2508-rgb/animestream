@@ -41,6 +41,27 @@ service cloud.firestore {
         request.resource.data.keys().hasOnly(allowedKeys);
     }
 
+    // Likes and dislikes on a comment or reply. A signed-in user may only add
+    // or remove their own uid in likedBy / dislikedBy, the stored values must
+    // be booleans, and the counts must match the maps. This stops a client
+    // from voting twice, voting as someone else, or inflating the score.
+    // No other field can be changed, and nothing can be pinned from a client.
+    function validReaction(before, after) {
+      return isSignedIn() &&
+        request.auth.uid is string &&
+        after.likes is int && after.dislikes is int &&
+        after.likes >= 0 && after.dislikes >= 0 &&
+        after.likedBy is map && after.dislikedBy is map &&
+        before.likedBy is map && before.dislikedBy is map &&
+        after.likes == after.likedBy.size() &&
+        after.dislikes == after.dislikedBy.size() &&
+        before.likedBy.diff(after.likedBy).affectedKeys().hasOnly([request.auth.uid]) &&
+        before.dislikedBy.diff(after.dislikedBy).affectedKeys().hasOnly([request.auth.uid]) &&
+        (after.likedBy.get(request.auth.uid, false) is bool) &&
+        (after.dislikedBy.get(request.auth.uid, false) is bool) &&
+        after.diff(before).affectedKeys().hasOnly(['likes', 'dislikes', 'likedBy', 'dislikedBy']);
+    }
+
     match /users/{userId} {
       allow read: if request.auth != null && request.auth.uid == userId;
 
@@ -149,14 +170,7 @@ service cloud.firestore {
         'animeId', 'episode', 'animeTitle', 'animeCover',
       ]);
 
-      allow update: if request.auth != null &&
-        request.auth.uid is string &&
-        request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['likes', 'dislikes', 'likedBy', 'dislikedBy', 'pinned', 'pinnedBy']) &&
-        // Pin changes are owner-only; everyone else may only adjust likes.
-        (request.auth.uid == resource.data.uid ||
-          request.resource.data.diff(resource.data).affectedKeys()
-            .hasOnly(['likes', 'dislikes', 'likedBy', 'dislikedBy']));
+      allow update: if validReaction(resource.data, request.resource.data);
 
       allow delete: if request.auth != null &&
         request.auth.uid == resource.data.uid;
@@ -169,10 +183,7 @@ service cloud.firestore {
           'likedBy', 'dislikedBy', 'containsSpoiler', 'badges',
         ]);
 
-        allow update: if request.auth != null &&
-          request.auth.uid is string &&
-          request.resource.data.diff(resource.data).affectedKeys()
-            .hasOnly(['likes', 'dislikes', 'likedBy', 'dislikedBy']);
+        allow update: if validReaction(resource.data, request.resource.data);
 
         allow delete: if request.auth != null &&
           request.auth.uid == resource.data.uid;
