@@ -57,7 +57,9 @@ export default function VideoPlayer() {
   const [showNextEpisode, setShowNextEpisode] = useState(false)
   const [nextEpLoading, setNextEpLoading] = useState(false)
   const [showSeasonComplete, setShowSeasonComplete] = useState(false)
+  const [ended, setEnded] = useState(false)
   const nextEpTriggeredRef = useRef(false)
+  const nextEpCancelledRef = useRef(false)
   const hasNavigatedRef = useRef(false)
   const watchStartRef = useRef(Date.now())
   const lastSaveRef = useRef(0)
@@ -395,7 +397,7 @@ export default function VideoPlayer() {
       type === 'intro' ? /intro/i.test(ch.title) : /outro|ed\b|ending/i.test(ch.title)
     )
     if (chapter) {
-      video.currentTime = chapter.end + 0.5
+      video.currentTime = Math.min(chapter.end + 0.5, video.duration || Infinity)
       if (type === 'intro') setIntroSkipped(true)
       else setOutroSkipped(true)
     }
@@ -574,11 +576,11 @@ export default function VideoPlayer() {
     const video = videoRef.current
     if (!video) return
 
-    const onPlay = () => setPlaying(true)
+    const onPlay = () => { setPlaying(true); setEnded(false) }
     const onPause = () => { setPlaying(false); setShowControls(true); stopBuffering() }
     const onTimeUpdate = () => {
       setCurrentTime(video.currentTime)
-      if (autoplayEnabled && hasNextEpisode && !showNextEpisode && !nextEpTriggeredRef.current) {
+      if (autoplayEnabled && hasNextEpisode && !showNextEpisode && !nextEpTriggeredRef.current && !nextEpCancelledRef.current) {
         const remaining = video.duration - video.currentTime
         if (remaining <= 20 && remaining > 0) {
           nextEpTriggeredRef.current = true
@@ -597,7 +599,9 @@ export default function VideoPlayer() {
           return
         }
         if (outro && !skipFlagsRef.current.outro && t >= Math.max(0, outro.start) - 0.5 && t < outro.end) {
-          video.currentTime = outro.end + 0.5
+          // Stop at the end of the file when the outro is the last chapter,
+          // so the 'ended' event fires and autoplay can move on.
+          video.currentTime = Math.min(outro.end + 0.5, video.duration || Infinity)
           skipFlagsRef.current.outro = true
           setOutroSkipped(true)
           return
@@ -612,8 +616,17 @@ export default function VideoPlayer() {
     const onDurationChange = () => setDuration(video.duration)
     const onLoadedMetadata = () => setDuration(video.duration)
     const onEnded = () => {
+      setPlaying(false)
+      setEnded(true)
       if (!hasNextEpisode) {
         setShowSeasonComplete(true)
+        return
+      }
+      // The video can reach the end before the overlay timer opens it
+      // (for example after an outro skip). Open it here so it can never stall.
+      if (autoplayEnabled && !nextEpCancelledRef.current) {
+        nextEpTriggeredRef.current = true
+        setShowNextEpisode(true)
       }
     }
     // Buffering: the browser fires `waiting`/`stalled` whenever it runs out of
@@ -673,9 +686,11 @@ export default function VideoPlayer() {
 
   useEffect(() => {
     nextEpTriggeredRef.current = false
+    nextEpCancelledRef.current = false
     setShowNextEpisode(false)
     setNextEpLoading(false)
     setShowSeasonComplete(false)
+    setEnded(false)
   }, [animeId, currentEp, audioMode])
 
   useEffect(() => {
@@ -708,10 +723,12 @@ export default function VideoPlayer() {
       goToNextEpisode()
       return
     }
-    if (!playing) return
+    // Keep counting after the video reaches its end (ended), but stop while
+    // the viewer has paused it on purpose.
+    if (!playing && !ended) return
     const timer = setTimeout(() => setNextCountdown((c) => c - 1), 1000)
     return () => clearTimeout(timer)
-  }, [showNextEpisode, nextCountdown, playing, nextEpLoading, goToNextEpisode])
+  }, [showNextEpisode, nextCountdown, playing, ended, nextEpLoading, goToNextEpisode])
 
   useEffect(() => {
     if (showNextEpisode) setNextCountdown(5)
@@ -1017,6 +1034,7 @@ export default function VideoPlayer() {
                 onCancel={() => {
                   setShowNextEpisode(false)
                   nextEpTriggeredRef.current = false
+                  nextEpCancelledRef.current = true
                 }}
               />
 
