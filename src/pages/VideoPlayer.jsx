@@ -755,7 +755,7 @@ export default function VideoPlayer() {
       <div className="relative w-full bg-gray-900">
         <div
           ref={containerRef}
-          className="w-full aspect-video relative group"
+          className={`w-full aspect-video relative group ${playing && !showControls ? 'cursor-none' : ''}`}
           onMouseMove={resetControlsTimer}
           onMouseLeave={() => { if (playing) setShowControls(false) }}
         >
@@ -763,7 +763,7 @@ export default function VideoPlayer() {
             <>
               <video
                 ref={videoRef}
-                className="w-full h-full bg-black cursor-pointer select-none touch-manipulation"
+                className="w-full h-full bg-black select-none touch-manipulation"
                 style={{ objectFit: fitToScreen ? 'cover' : 'contain' }}
                 playsInline
                 onClick={handleVideoTap}
