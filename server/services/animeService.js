@@ -84,10 +84,46 @@ export async function getServers(slug, epNum) {
   return ANIDAP_CACHE.singleFlight(`servers:${slug}:${epNum}`, () => anidapFetch(`${ANIDAP_CHAD}/rest/api/servers?id=${slug}&epNum=${epNum}`))
 }
 
+// AniDAP's newer providers (kite, yuki, ...) return opaque tokens (`v1.…`)
+// instead of full URLs. The real stream lives on the CDN below, with a file
+// name appended: `/master.txt` for the HLS master, `/asset.txt` for subtitles.
+// That CDN only answers with the embed Origin/Referer headers.
+const ANIDAP_CDN = 'https://sc.123movieshd.se'
+const ANIDAP_CDN_HEADERS = { Origin: 'https://aniembed.se', Referer: 'https://aniembed.se/' }
+
+function isAnidapToken(url) {
+  return typeof url === 'string' && (url.startsWith('v1.') || url.startsWith('/uwu/'))
+}
+
+function anidapCdnUrl(url, file) {
+  const path = url.startsWith('/uwu/') ? url : `/uwu/${url}`
+  if (/\.(txt|m3u8)$/i.test(path)) return `${ANIDAP_CDN}${path}`
+  return `${ANIDAP_CDN}${path}/${file}`
+}
+
+// Rewrite token URLs in an AniDAP sources reply into playable CDN URLs and add
+// the headers the CDN requires. Normal AniDAP replies pass through unchanged.
+export function normalizeAnidapSources(data) {
+  if (!data || typeof data !== 'object') return data
+  let rewritten = false
+  const fix = (entry, file) => {
+    if (!entry || !isAnidapToken(entry.url)) return entry
+    rewritten = true
+    return { ...entry, url: anidapCdnUrl(entry.url, file) }
+  }
+  const out = { ...data }
+  if (Array.isArray(data.sources)) out.sources = data.sources.map((s) => fix(s, 'master.txt'))
+  if (Array.isArray(data.audio)) out.audio = data.audio.map((a) => fix(a, 'master.txt'))
+  if (Array.isArray(data.tracks)) out.tracks = data.tracks.map((t) => fix(t, 'asset.txt'))
+  if (rewritten) out.headers = { ...(data.headers || {}), ...ANIDAP_CDN_HEADERS }
+  return out
+}
+
 export async function getSources(slug, epNum, type, providerId) {
-  return ANIDAP_CACHE.singleFlight(`sources:${slug}:${epNum}:${type}:${providerId}`, () =>
+  const data = await ANIDAP_CACHE.singleFlight(`sources:${slug}:${epNum}:${type}:${providerId}`, () =>
     anidapFetch(`${ANIDAP_CHAD}/rest/api/sources?id=${slug}&epNum=${epNum}&type=${type}&providerId=${providerId}`)
   )
+  return normalizeAnidapSources(data)
 }
 
 export async function getRecents() {

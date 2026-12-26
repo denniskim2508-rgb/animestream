@@ -116,7 +116,8 @@ export async function detail(ref) {
 }
 
 export async function chapters(ref, _lang = 'en', limit = 100, offset = 0) {
-  const j = await api(`/manga/${ref}/chapters?page[limit]=${Math.min(limit, 500)}&page[offset]=${offset}`)
+  // Kitsu rejects page sizes above 20 (HTTP 400 "Limit exceeds maximum page size of 20").
+  const j = await api(`/manga/${ref}/chapters?page[limit]=${Math.min(limit, 20)}&page[offset]=${offset}`)
   const all = (j.data || []).map((c) => {
     const a = c.attributes || {}
     return {
