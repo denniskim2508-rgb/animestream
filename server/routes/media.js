@@ -119,12 +119,19 @@ async function safeFetch(url, providerHeaders, origin) {
 }
 
 function rewriteM3u8(content, baseUrl, encH) {
-  return content.replace(/^(?!#)(.*\S)$/gm, (line) => {
-    const target = line.startsWith('http://') || line.startsWith('https://')
-      ? line
-      : new URL(line, baseUrl).href
-    return `/api/media/proxy?url=${encodeURIComponent(target)}&h=${encH}`
-  })
+  const proxify = (target) => {
+    if (target.startsWith('/api/media/proxy?')) return target
+    const abs = target.startsWith('http://') || target.startsWith('https://')
+      ? target
+      : new URL(target, baseUrl).href
+    return `/api/media/proxy?url=${encodeURIComponent(abs)}&h=${encH}`
+  }
+  // Plain lines are segment / variant URLs. URI="..." attributes on tags
+  // (#EXT-X-MEDIA audio tracks, #EXT-X-KEY, #EXT-X-MAP) are URLs too and must
+  // go through the proxy as well, or the browser asks our own origin for them.
+  return content
+    .replace(/^(?!#)(.*\S)$/gm, (line) => proxify(line.trim()))
+    .replace(/URI="([^"]+)"/g, (_m, uri) => `URI="${proxify(uri)}"`)
 }
 
 // Media proxy for m3u8 + segments. Upstream segments can be large, so the cap

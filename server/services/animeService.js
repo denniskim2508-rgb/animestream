@@ -160,9 +160,38 @@ async function dubVerdict(slug, ep, providerId) {
     const dubUrl = dub?.sources?.[0]?.url
     if (!dubUrl) return 'nosrc'
     const subUrl = sub?.sources?.[0]?.url
-    if (subUrl && subUrl === dubUrl) return 'mirror'
+    if (subUrl && withoutQuery(subUrl) === withoutQuery(dubUrl)) {
+      // Same playlist (yuki): every audio language lives in one HLS master.
+      // It counts as a real dub only when the master has an English track.
+      const hasEnglish = await m3u8HasEnglishAudio(dubUrl, dub.headers || sub?.headers || {})
+      return hasEnglish ? 'real' : 'mirror'
+    }
     return 'real'
   }, AUDIO_VERDICT_TTL)
+}
+
+function withoutQuery(url) {
+  try {
+    const u = new URL(url)
+    return `${u.origin}${u.pathname}`
+  } catch {
+    return url
+  }
+}
+
+// Does this HLS master playlist carry a separate English audio track?
+async function m3u8HasEnglishAudio(url, headers) {
+  try {
+    const res = await fetchWithTimeout(url, { headers: headers || {} }, { provider: 'anidap', label: url.substring(0, 120), timeoutMs: ANIDAP_TIMEOUT_MS })
+    if (!res.ok) return false
+    const text = await res.text()
+    return text.split(/\r?\n/).some((line) =>
+      line.startsWith('#EXT-X-MEDIA') && /TYPE=AUDIO/i.test(line) &&
+      (/LANGUAGE="en/i.test(line) || /NAME="English"/i.test(line))
+    )
+  } catch {
+    return false
+  }
 }
 
 // True only when some usable provider returns a distinct dub stream for this
@@ -267,6 +296,7 @@ export async function resolveStream({ anilistId, episode, audio = 'sub', provide
     hasSub: !!(servers.subProviders?.length),
     hasDub: type === 'dub' ? true : await hasRealDub(slug, ep, servers),
     audioVerified: true,
+    audio: type,
   }
 }
 

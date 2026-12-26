@@ -154,9 +154,26 @@ export default function VideoPlayer() {
         maxMaxBufferLength: 60,
       })
       hlsRef.current = hls
+      // Some streams (yuki) carry every language in one master playlist as
+      // separate audio tracks. Pick the track that matches the chosen audio.
+      const wantEnglish = audioMode === 'dub'
+      const pickAudioTrack = () => {
+        const list = hls.audioTracks || []
+        if (!list.length) return
+        const idx = list.findIndex((t) => {
+          const lang = String(t.lang || '').toLowerCase()
+          const name = String(t.name || '').toLowerCase()
+          return wantEnglish
+            ? lang.startsWith('en') || name.includes('english')
+            : lang.startsWith('ja') || name.includes('japanese')
+        })
+        if (idx >= 0 && hls.audioTrack !== idx) hls.audioTrack = idx
+      }
+      hls.on(Hls.Events.AUDIO_TRACKS_UPDATED, pickAudioTrack)
       hls.loadSource(url)
       hls.attachMedia(video)
       hls.on(Hls.Events.MANIFEST_PARSED, () => {
+        pickAudioTrack()
         // Quality options come from the live manifest (never hardcoded), one
         // entry per distinct rendition height.
         const levels = (hls.levels || [])
@@ -210,7 +227,7 @@ export default function VideoPlayer() {
         hlsRef.current = null
       }
     }
-  }, [streamData, cdnHeaders, retryKey])
+  }, [streamData, cdnHeaders, retryKey, audioMode])
 
   useEffect(() => {
     const video = videoRef.current
