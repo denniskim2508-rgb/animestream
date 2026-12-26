@@ -112,9 +112,12 @@ export async function checkAvailability(anilistId, episode, title) {
     const finalEps = useReanime && reanime.totalEpisodes > (episodeList.length || 0)
       ? reanime.episodeList
       : episodeList
+    // The server list names dub providers for the whole show even when this
+    // episode has no dub, so check the real sources (same test as resolve).
+    const hasDub = await hasRealDub(slug, Number(episode), servers)
     return {
       hasSub: !!(servers.subProviders?.length) || (useReanime && reanime.subbed),
-      hasDub: !!(servers.dubProviders?.length) || (useReanime && reanime.dubbed),
+      hasDub,
       totalEpisodes: useReanime
         ? reanime.totalEpisodes
         : (details?.data?.episodeCount || details?.data?.episodes || 0),
@@ -160,6 +163,15 @@ async function dubVerdict(slug, ep, providerId) {
     if (subUrl && subUrl === dubUrl) return 'mirror'
     return 'real'
   }, AUDIO_VERDICT_TTL)
+}
+
+// True only when some usable provider returns a distinct dub stream for this
+// episode. A 'mirror' (same URL as sub) or 'nosrc' does not count.
+async function hasRealDub(slug, ep, servers) {
+  const usable = (servers?.dubProviders || []).filter((p) => !STREAM_BLACKLIST.includes(p.id))
+  if (!usable.length) return false
+  const verdicts = await Promise.all(usable.map((p) => dubVerdict(slug, ep, p.id).catch(() => 'nosrc')))
+  return verdicts.includes('real')
 }
 
 // Priority order: kiwi first, then a provider flagged default, then the rest.
@@ -253,7 +265,7 @@ export async function resolveStream({ anilistId, episode, audio = 'sub', provide
     episodeList,
     slug,
     hasSub: !!(servers.subProviders?.length),
-    hasDub: type === 'dub' ? true : !!(servers.dubProviders?.length),
+    hasDub: type === 'dub' ? true : await hasRealDub(slug, ep, servers),
     audioVerified: true,
   }
 }

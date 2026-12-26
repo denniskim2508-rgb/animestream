@@ -269,7 +269,9 @@ export default function VideoPlayer() {
   }, [animeId, currentEp])
 
   useEffect(() => {
-    if (!animeId || authLoading) return
+    // Wait for the per-episode availability check so a missing dub/sub never
+    // sends a slow resolve request that just fails back to the other audio.
+    if (!animeId || authLoading || !availLoaded) return
     let cancelled = false
     setLoading(true)
     setStreamError(null)
@@ -331,7 +333,7 @@ export default function VideoPlayer() {
       const elapsed = (Date.now() - watchStartRef.current) / 60000
       if (elapsed > 0.5) addWatchMinutes(Math.round(elapsed))
     }
-  }, [animeId, currentEp, audioMode, retryKey, authLoading, navigate])
+  }, [animeId, currentEp, audioMode, retryKey, authLoading, availLoaded, navigate])
 
   useEffect(() => {
     // Wait for the availability check. hasDub starts false, and acting on that
