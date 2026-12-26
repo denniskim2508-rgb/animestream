@@ -521,9 +521,29 @@ export default function VideoPlayer() {
       if (videoRef.current && !videoRef.current.paused) {
         setShowControls(false)
         setShowVolume(false)
+        setShowSettings(false)
       }
     }, 3000)
   }, [])
+
+  // The controls must hide again every time playback starts: on the next
+  // episode, on autoplay, or after a pause. Do not wait for a mouse move.
+  useEffect(() => {
+    if (!playing) {
+      if (controlsTimeoutRef.current) {
+        clearTimeout(controlsTimeoutRef.current)
+        controlsTimeoutRef.current = null
+      }
+      return
+    }
+    resetControlsTimer()
+    return () => {
+      if (controlsTimeoutRef.current) {
+        clearTimeout(controlsTimeoutRef.current)
+        controlsTimeoutRef.current = null
+      }
+    }
+  }, [playing, resetControlsTimer])
 
   // The volume popover only exists while you are using it: it opens on hover
   // (desktop) or a tap (mobile) and closes itself shortly after the last change.
@@ -595,7 +615,7 @@ export default function VideoPlayer() {
     const video = videoRef.current
     if (!video) return
 
-    const onPlay = () => { setPlaying(true); setEnded(false) }
+    const onPlay = () => { setPlaying(true); setEnded(false); resetControlsTimer() }
     const onPause = () => { setPlaying(false); setShowControls(true); stopBuffering() }
     const onTimeUpdate = () => {
       setCurrentTime(video.currentTime)
@@ -837,7 +857,7 @@ export default function VideoPlayer() {
               >
                 <button
                   onClick={togglePlay}
-                  className="pointer-events-auto w-16 h-16 rounded-full bg-black/50 hover:bg-black/70 flex items-center justify-center transition-colors"
+                  className={`${!playing && showControls ? 'pointer-events-auto' : 'pointer-events-none'} w-16 h-16 rounded-full bg-black/50 hover:bg-black/70 flex items-center justify-center transition-colors`}
                 >
                   <Play className="w-8 h-8 text-white ml-1" />
                 </button>
@@ -847,7 +867,7 @@ export default function VideoPlayer() {
                   showControls ? 'opacity-100' : 'opacity-0'
                 }`}
               >
-                <div className="px-4 pb-3 pt-12 pointer-events-auto">
+                <div className={`px-4 pb-3 pt-12 ${showControls ? 'pointer-events-auto' : 'pointer-events-none'}`}>
                   <div
                     className="w-full h-1.5 bg-white/20 rounded-full cursor-pointer group/seek hover:h-2.5 transition-all mb-3"
                     onClick={handleSeek}
